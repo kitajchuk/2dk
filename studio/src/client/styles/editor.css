@@ -1,0 +1,776 @@
+/* IDs */
+#editor {
+    color: var( --grey );
+    font-size: var( --font-size-editor );
+    font-family: "Calamity-Bold";
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+#editor.is-not-loaded {
+    pointer-events: none;
+}
+#editor.is-not-loaded::after,
+#editor.is-saving-map::after,
+#editor.is-saving-game::after,
+#editor.is-saving-file::after,
+#editor.is-deleting-file::after {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 999;
+    background-color: rgba( 0, 0, 0, 0.75 );
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: var( --white );
+    font-size: var( --font-size-overlay );
+    pointer-events: auto;
+}
+#editor.is-not-loaded::after {
+    content: "Loading 2dk Studio...";
+    background-color: var( --black );
+}
+#editor.is-saving-map::after {
+    content: "Saving map...";
+}
+#editor.is-saving-game::after {
+    content: "Saving game...";
+}
+#editor.is-saving-file::after {
+    content: "Saving file...";
+}
+#editor.is-deleting-file::after {
+    content: "Deleting file...";
+}
+#editor-preview .layer,
+#editor-tileset .layer {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    cursor: var( --cursor );
+    transform: translateX( -50% );
+}
+#editor-preview .layer--preview,
+#editor-tileset .layer--preview {
+    left: 50%;
+    top: 50%;
+    transform: translate3d( -50%, -50%, 0 );
+    outline: 1px solid var( --teal );
+    pointer-events: none;
+}
+#editor-tileset .layer--tilepaint {
+    z-index: 4;
+}
+#editor-tileset .layer--tilegrid {
+    pointer-events: none;
+}
+#editor-preview {
+    height: calc( 128px + 47px );
+    pointer-events: none;
+    width: 100%;
+    background-color: var( --charcoal2 );
+    overflow: hidden;
+    position: relative;
+}
+#editor-preview .layer {
+    width: 32px;
+    height: 32px;
+}
+#editor-gamesettings,
+#editor-mapsettings {
+    cursor: pointer;
+    pointer-events: auto;
+}
+#editor-master-sound {
+    cursor: pointer;
+    pointer-events: auto;
+}
+#editor-tileset-image {
+    display: block;
+    margin: 0 auto;
+}
+#editor-mapgrid .layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+}
+#editor-mapgrid-canvas,
+#editor-collider-canvas {
+    display: none;
+}
+#editor-canvas-pane {
+    display: none;
+}
+#editor-canvas-pane.is-loaded {
+    display: block;
+}
+#editor-loadout {
+    display: none;
+    font-size: var( --font-size-editor );
+    padding: 20px;
+}
+#editor-loadout.is-loaded {
+    display: block;
+}
+#editor-game-icon-image {
+    width: 96px;
+    margin: 0 auto;
+    display: block;
+    border: 1px solid var( --grey-dark );
+}
+#editor-demo-game {
+    pointer-events: auto;
+}
+
+
+/* Map Event Spawn Field */
+#editor-mapevent-spawn-field {
+    position: relative;
+}
+#editor-mapevent-spawn-field > img {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+}
+#editor-mapevent-spawn-field > div {
+    position: absolute;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+#editor-mapevent-spawn-field .radio {
+    width: 16px;
+    height: 16px;
+}
+
+
+
+/* Cursor */
+.editor__cursor {
+    --z: -1;
+    --x: 0;
+    --y: 0;
+    --o: 0;
+    opacity: var( --o );
+    z-index: var( --z );
+    position: absolute;
+    pointer-events: none;
+    transform: translate3d( var( --x ), var( --y ), 0 );
+}
+#editor-cursor-box {
+    --w: 0;
+    --h: 0;
+    width: var( --w );
+    height: var( --h );
+}
+
+
+
+/* Layout */
+.editor,
+.editor__layout {
+    width: 100%;
+    height: 100%;
+}
+.editor__layout {
+    display: grid;
+    grid-template-columns: 44px 1fr 417px;
+    grid-template-rows: 47px 1fr;
+}
+.editor__layout .editor__panel,
+.editor__layout .editor__toolbar,
+.editor__layout .editor__content,
+.editor__layout .editor__sidebar {
+    position: relative;
+}
+.editor__layout .editor__canvas,
+.editor__layout .editor__loadout {
+    height: 100%;
+    width: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+.editor__layout .editor__content,
+.editor__layout .editor__toolbar {
+    height: calc( 100vh - 47px );
+}
+.editor__layout .editor__panel {
+    grid-column: 1 / span 2;
+    grid-row: 1;
+}
+.editor__layout .editor__toolbar {
+    grid-column: 1;
+    grid-row: 2;
+}
+.editor__layout .editor__content {
+    grid-column: 2;
+    grid-row: 2;
+}
+.editor__layout .editor__sidebar {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+}
+
+
+
+/* CSS Grids */
+.editor__cssgrid {
+    /* grid-size is set in EditorCanvas.js */
+    background-size: var( --grid-size ) var( --grid-size );
+    background-image: 
+        linear-gradient( to right, var( --teal ) 1px, transparent 1px ),
+        linear-gradient( to bottom, var( --teal ) 1px, transparent 1px );
+    border-right: 1px solid var( --teal );
+    border-bottom: 1px solid var( --teal );
+}
+
+
+
+/* Top panel */
+.editor__panel {
+    background-color: var( --black );
+    border-bottom: 1px solid var( --grey-dark );
+    box-shadow: var( --box-shadow );
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+}
+.editor__panel__item {
+    display: flex;
+    height: 50px;
+    justify-content: center;
+    align-items: center;
+    border-right: 1px solid var( --grey-dark );
+    padding: 0 20px;
+}
+.editor__panel__res {
+    display: none;
+}
+.editor__panel__xy {
+    justify-content: flex-start;
+    border-right: 0;
+    margin-left: auto;
+}
+.editor__panel__sound {
+    border-right: 1px solid var( --grey-dark );
+}
+.editor__panel__sound .feather {
+    display: inline-block;
+}
+.editor__panel__sound .feather-pause-circle {
+    display: none;
+}
+.editor__panel__sound.is-playing .feather-play-circle {
+    display: none;
+}
+.editor__panel__sound.is-playing .feather-pause-circle {
+    display: inline-block;
+}
+
+
+
+/* Sidebar */
+.editor__sidebar {
+    border-left: 1px solid var( --grey-dark );
+    background-color: var( --black );
+    z-index: 2;
+    box-shadow: var( --box-shadow );
+}
+.editor__sidebar__layers {
+    height: 100%;
+    position: relative;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+}
+
+
+
+/* Toolbar */
+.editor__toolbar {
+    background-color: var( --black );
+    overflow: hidden;
+    z-index: 2;
+    border-right: 1px solid var( --grey-dark );
+    box-shadow: var( --box-shadow );   
+}
+.editor__toolbar__tools {
+    padding: 5px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    align-items: center;
+    border-bottom: 1px solid var( --grey-dark );
+}
+
+
+
+/* Canvas */
+.editor__canvas,
+.editor__loadout {
+    z-index: 1;
+    overflow: hidden;
+    background-color: var( --charcoal2 );
+}
+.editor__loadout__grid {
+    gap: 50px;
+    display: grid;
+    grid-template-columns: repeat( auto-fill, minmax( 200px, 1fr ) );
+    grid-template-rows: max-content;
+    overflow-y: auto;
+    height: 100%;
+    width: 100%;
+}
+.editor__loadout__grid > div {
+    cursor: pointer;
+    text-align: center;
+}
+.editor__loadout__grid > div > div {
+    position: relative;
+    margin-bottom: 16px;
+    width: 100%;
+    padding-bottom: 100%;
+    box-shadow: var( --box-shadow );
+    background-color: var( --black );
+    border: 1px solid var( --grey );
+}
+.editor__loadout__grid > div > div > img {
+    object-fit: cover;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+}
+.editor__loadout__grid > div > div,
+.editor__loadout__grid > div > span {
+    pointer-events: none;
+}
+.editor__canvas__buttons {
+    pointer-events: none;
+    position: fixed;
+    bottom: 10px;
+    left: 10px;
+    z-index: 9999;
+}
+.editor__canvas__buttons button {
+    width: auto;
+    pointer-events: auto;
+}
+.editor__canvas__pane {
+    height: 100%;
+    left: 0;
+    position: absolute;
+    top: 0;
+    width: 100%;
+    box-shadow: var( --box-shadow );
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+}
+.editor__canvas__pane.is-dragging {
+    cursor: grabbing !important;
+}
+.editor__canvas__pane.is-npc,
+.editor__canvas__pane.is-item,
+.editor__canvas__pane.is-fx,
+.editor__canvas__pane.is-spawn,
+.editor__canvas__pane.is-event,
+.editor__canvas__pane.is-background,
+.editor__canvas__pane.is-foreground,
+.editor__canvas__pane.is-collision {
+    cursor: var( --cursor );
+}
+.editor__canvas__pane.is-select-tool {
+    cursor: default;
+}
+.editor__canvas__pane.is-spawn-tool,
+.editor__canvas__pane.is-event-tool,
+.editor__canvas__pane.is-tiles-tool,
+.editor__canvas__pane.is-brush-tool {
+    cursor: var( --cursor );
+}
+.editor__canvas__pane.is-erase-tool {
+    cursor: not-allowed;
+}
+.editor__canvas__pane.is-npc #editor-mapgrid-canvas,
+.editor__canvas__pane.is-item #editor-mapgrid-canvas,
+.editor__canvas__pane.is-fx #editor-mapgrid-canvas,
+.editor__canvas__pane.is-spawn #editor-mapgrid-canvas,
+.editor__canvas__pane.is-event #editor-mapgrid-canvas,
+.editor__canvas__pane.is-background #editor-mapgrid-canvas,
+.editor__canvas__pane.is-foreground #editor-mapgrid-canvas,
+.editor__canvas__pane.is-spawn-tool #editor-mapgrid-canvas,
+.editor__canvas__pane.is-event-tool #editor-mapgrid-canvas,
+.editor__canvas__pane.is-tiles-tool #editor-mapgrid-canvas {
+    display: block;
+}
+.editor__canvas__pane.is-npc #editor-collider-canvas,
+.editor__canvas__pane.is-item #editor-collider-canvas,
+.editor__canvas__pane.is-fx #editor-collider-canvas,
+.editor__canvas__pane.is-spawn #editor-collider-canvas,
+.editor__canvas__pane.is-event #editor-collider-canvas,
+.editor__canvas__pane.is-background #editor-collider-canvas,
+.editor__canvas__pane.is-foreground #editor-collider-canvas,
+.editor__canvas__pane.is-spawn-tool #editor-collider-canvas,
+.editor__canvas__pane.is-event-tool #editor-collider-canvas,
+.editor__canvas__pane.is-tiles-tool #editor-collider-canvas {
+    display: none;
+}
+.editor__canvas__pane.is-collision #editor-mapgrid-canvas {
+    display: none;
+}
+.editor__canvas__pane.is-collision #editor-collider-canvas {
+    display: block;
+}
+.editor__canvas__layer {
+    height: 100%;
+    left: 0;
+    position: absolute;
+    top: 0;
+    width: 100%;
+}
+.editor__canvas__layer > canvas {
+    position: absolute;
+    left: 0;
+    top: 0;
+}
+.editor__canvas__layer.is-hidden {
+    display: none;
+}
+.editor__canvas__layer.editor__mapgrid.is-hidden {
+    display: block;
+    opacity: 0;
+}
+.editor__background {
+    z-index: 1;
+    pointer-events: none;
+}
+.editor__foreground {
+    z-index: 3;
+    pointer-events: none;
+}
+.editor__fx,
+.editor__npc,
+.editor__item {
+    z-index: 3;
+    pointer-events: none;
+}
+.editor__collision {
+    z-index: 4;
+    pointer-events: none;
+}
+.editor__spawn,
+.editor__event,
+.editor__tiles {
+    z-index: 4;
+    pointer-events: none;
+}
+.editor__block {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var( --white );
+    cursor: pointer;
+}
+.editor__block .feather {
+    width: 24px;
+    height: 24px;
+}
+.editor__block.is-spawn {
+    border: 1px solid var( --green );
+    background-color: rgba( 16, 255, 89, 0.5 );
+}
+.editor__block.is-event {
+    border: 1px solid var( --blue );
+    background-color: rgba( 23, 149, 212, 0.5 );
+}
+.editor__block.is-tiles {
+    border: 1px solid var( --pink );
+    background-color: rgba( 244, 154, 193, 0.5 );
+}
+.editor__block.is-hit {
+    border: 1px solid var( --red );
+    background-color: rgba( 243, 5, 65, 0.5 );
+}
+.editor__block.is-hidden {
+    opacity: 0 !important;
+}
+.editor__mapgrid {
+    z-index: 5;
+}
+
+
+
+/* Actions */
+.editor__action {
+    background-color: var( --charcoal2 );
+    border: 1px solid var( --grey-dark );
+    cursor: pointer;
+    position: relative;
+    width: 32px;
+    height: 32px;
+    text-align: center;
+    color: var( --grey );
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.editor__action:hover {
+    color: var( --white );
+}
+.editor__action.is-active,
+.editor__action.is-active:hover {
+    color: var( --white );
+    background-color: var( --blue );
+    border-color: var( --blue );
+}
+.editor__action[disabled]:hover {
+    color: var( --grey );
+}
+
+
+
+/* Layers */
+.editor__box {
+    border-bottom: 1px solid var( --grey-dark );
+}
+.editor__label {
+    margin-bottom: 10px;
+}
+.editor__label + .editor__setting--multi > div:first-child {
+    width: calc( 75% - 5px );
+}
+.editor__label + .editor__setting--multi > div:last-child {
+    width: calc( 25% - 5px );
+}
+.editor__layer {
+    padding: 16px;
+    position: relative;
+    color: var( --grey );
+    border-bottom: 1px solid var( --grey-dark );
+    width: 100%;
+    gap: 16px;
+    display: flex;
+    align-items: center;
+}
+.editor__layer:last-child {
+    border-bottom: 0;
+}
+.editor__layer.-merge-down {
+    border-bottom: 0;
+    padding-bottom: 0;
+    height: 32px;
+}
+.editor__layer.js-edit-layer {
+    cursor: pointer;
+    height: 47px;
+}
+.editor__layer.-preview {
+    height: calc( 161px + 47px );
+}
+.editor__layer.is-active,
+.editor__layer.is-active:hover {
+    background-color: var( --charcoal );
+    color: var( --blue );
+}
+.editor__layer.is-active .checkbox,
+.editor__layer.is-active:hover .checkbox {
+    color: var( --grey );
+}
+.editor__layer__hide {
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY( -50% );
+    color: var( --grey );
+}
+.editor__layer__hide .feather {
+    display: inline-block;
+}
+.editor__layer__hide .feather-eye-off {
+    display: none;
+}
+.editor__layer__hide.is-active .feather-eye {
+    display: none;
+}
+.editor__layer__hide.is-active .feather-eye-off {
+    display: inline-block;
+}
+.editor__layer__label {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+.editor__layer__content {
+    margin-top: 10px;
+}
+.editor__preview {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+
+
+/* Forms / Fields */
+.editor__setting .select,
+.editor__setting .select__field {
+    width: 100%;
+}
+.editor__setting + .editor__setting {
+    margin-top: 20px;
+}
+.editor__setting--multi {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.editor__setting--multi > div,
+.editor__setting--multi > input,
+.editor__setting--multi > button {
+    width: calc( 50% - 5px );
+}
+.editor__checkbox {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+}
+.editor__checkbox svg {
+    width: 12px;
+    height: 12px;
+}
+
+
+
+/* Menus */
+.editor__menus {
+    background-color: rgba( 0, 0, 0, 0.5 );
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 10;
+    display: none;
+}
+.editor__menus.is-active {
+    display: block;
+}
+.editor__menu {
+    background-color: var( --black );
+    border: 1px solid var( --grey-dark );
+    box-shadow: var( --box-shadow );
+    padding: 24px;
+    position: fixed;
+    left: 50%;
+    top: calc( 50px + 24px );
+    transform: translateX( -50% );
+    width: 100%;
+    max-width: 640px;
+    max-height: calc( 100vh - 50px - 24px - 24px );
+    overflow-y: auto;
+    z-index: -1;
+    pointer-events: none;
+    display: none;
+}
+.editor__menu.is-active {
+    display: block;
+    z-index: 10;
+    pointer-events: auto;
+}
+
+
+
+/* File Uploads */
+.editor__upload {
+    cursor: pointer;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.editor__upload__button {
+    width: 30%;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.editor__close-button {
+    position: absolute;
+    right: 16px;
+    top: 16px;
+}
+.editor__upload__field {
+    width: 70%;
+    height: 40px;
+}
+.editor__upload__mask {
+    cursor: pointer;
+    height: 100%;
+    left: 0;
+    opacity: 0;
+    position: absolute;
+    top: 0;
+    width: 100%;
+}
+.editor__sound__player {
+    width: 10%;
+    text-align: center;
+    cursor: pointer;
+}
+.editor__delete-button {
+    width: 100%;
+}
+
+
+/* Pickers */
+.editor__picker {
+    flex: 1;
+    overflow: hidden;
+}
+.editor__picker > .editor__layer:last-child {
+    height: calc( 100% - 32px );
+}
+.editor__picker.is-hidden {
+    display: none;
+}
+.editor__picker__box {
+    height: 100%;
+    width: 100%;
+    outline: 1px solid var( --grey-dark );
+    background-color: var( --charcoal2 );
+}
+.editor__picker__overflow {
+    position: relative;
+    height: 100%;
+    overflow: auto;
+}
+.editor__picker__overflow.is-padded {
+    padding: 16px;
+}
+.editor__picker__sprite__grid {
+    gap: 24px 0;
+    display: grid;
+    align-items: center;
+    grid-template-columns: 1fr 1fr;
+}
+.editor__picker__sprite__grid > div {
+    gap: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+}
+.editor__picker__sprite__grid > div > * {
+    pointer-events: none;
+}

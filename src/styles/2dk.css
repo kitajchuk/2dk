@@ -1,22 +1,22 @@
 /******************************************************************************
  * Commons
 *******************************************************************************/
-@use "vars";
-@use "fonts";
-@use "reset";
+@import "vars.css";
+@import "fonts.css";
+@import "reset.css";
 
 
 
 /******************************************************************************
  * 2dk
 *******************************************************************************/
-@use "base";
-@use "player";
-@use "menu";
-@use "splash";
-@use "gamebox";
-@use "dialogue";
-@use "gamepad";
+@import "base.css";
+@import "player.css";
+@import "menu.css";
+@import "splash.css";
+@import "gamebox.css";
+@import "dialogue.css";
+@import "gamepad.css";
 
 
 

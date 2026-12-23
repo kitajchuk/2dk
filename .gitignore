@@ -11,8 +11,6 @@
 
 # OS / Cache
 .DS_Store
-.sass-cache
-
 
 # local env files
 .env.*

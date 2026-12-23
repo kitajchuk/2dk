@@ -1,0 +1,104 @@
+@layer menu {
+    ._2dk__menu {
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 10;
+        opacity: 0;
+        display: grid;
+        position: fixed;
+        transition: opacity var( --hide-duration ) ease;
+        background-color: rgba( 0, 0, 0, 0.9 );
+        grid-template-rows: auto 1fr;
+    }
+
+    ._2dk__menu.is-active {
+        opacity: 1;
+    }
+
+    ._2dk__menu__tabs {
+        display: grid;
+        text-align: center;
+        align-items: center;
+        grid-template-columns: repeat( 4, 1fr );
+        border-bottom: 1px solid var( --grey-dark );
+    }
+
+    ._2dk__menu__tab {
+        padding: 16px 0;
+        position: relative;
+        font-size: 14px;
+    }
+
+    ._2dk__menu__tab.is-active {
+        color: var( --teal );
+    }
+
+    ._2dk__menu__tab.is-active::after {
+        left: 0;
+        width: 100%;
+        height: 2px;
+        bottom: 0;
+        content: "";
+        position: absolute;
+        background-color: var( --teal );
+    }
+
+    ._2dk__menu__tab:not( :first-child ) {
+        border-left: 1px solid var( --grey-dark );
+    }
+
+    ._2dk__menu__contents {
+        flex: 1;
+        overflow-y: auto;
+    }
+
+    ._2dk__menu__content {
+        gap: 8px;
+        display: none;
+        padding: 24px;
+        font-size: 14px;
+        text-align: center;
+        line-height: 1.5;
+        align-items: center;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    ._2dk__menu__content.is-active {
+        display: flex;
+    }
+
+    ._2dk__menu__content[data-content="stats"],
+    ._2dk__menu__content[data-content="save"] {
+        height: 100%;
+    }
+
+    ._2dk__menu__content[data-content="quests"] {
+        padding: 64px 0;
+    }
+
+    ._2dk__menu__content[data-content="items"] {
+        gap: 8px;
+        grid-template-columns: repeat( 4, 1fr );
+    }
+
+    ._2dk__menu__content[data-content="items"] > div {
+        gap: 8px;
+        border: 1px solid var( --grey-dark );
+        display: flex;
+        align-items: center;
+        aspect-ratio: 1 / 1;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    ._2dk__menu__content[data-content="items"].is-active {
+        display: grid;
+    }
+
+    ._2dk__menu__save {
+        background-color: var( --blue );
+    }
+}

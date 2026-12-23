@@ -20,11 +20,12 @@
         line-height: 1;
         pointer-events: auto;
         -webkit-text-stroke: 1px rgba( 0, 0, 0, 0.25 );
-    
-        &.is-active {
-            color: rgba( 0, 0, 0, 0.5 );
-            background: rgba( 255, 255, 255, 0.5 );
-        }
+    }
+    ._2dk__gamepad__dpad div.is-active,
+    ._2dk__gamepad__btns div.is-active,
+    ._2dk__gamepad__menu div.is-active {
+        color: rgba( 0, 0, 0, 0.5 );
+        background: rgba( 255, 255, 255, 0.5 );
     }
     ._2dk__gamepad__menu {
         gap: 16px;
@@ -34,17 +35,15 @@
         position: fixed;
         transform: translateX( -50% );
     }
-    ._2dk__gamepad__btns,
-    ._2dk__gamepad__menu {
-        div {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        span {
-            pointer-events: none;
-        }
+    ._2dk__gamepad__btns div,
+    ._2dk__gamepad__menu div {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    ._2dk__gamepad__btns span,
+    ._2dk__gamepad__menu span {
+        pointer-events: none;
     }
     ._2dk__gamepad__btns {
         right: 20px;
@@ -63,16 +62,14 @@
         flex-wrap: wrap;
         align-items: center;
         justify-content: flex-start;
-    
-        div {
-            position: relative;
-            border-radius: 10px;
-    
-            &[data-off="true"] {
-                visibility: hidden;
-                pointer-events: none;
-            }
-        }
+    }
+    ._2dk__gamepad__dpad div {
+        position: relative;
+        border-radius: 10px;
+    }
+    ._2dk__gamepad__dpad div[data-off="true"] {
+        visibility: hidden;
+        pointer-events: none;
     }
     ._2dk__gamepad__up,
     ._2dk__gamepad__down {
@@ -96,49 +93,45 @@
         height: 62px;
         border: none !important;
         background: none !important;
-    
-        &:after {
-            width: 0;
-            height: 0;
-            content: "";
-            position: absolute;
-            border-left: 32px solid transparent;
-            border-right: 32px solid transparent;
-            border-top: 40px solid rgba( 255, 255, 255, 0.25 );
-            border-radius: 50%;
-        }
-    
-        &.is-active:after {
-            border-top-color: rgba( 255, 255, 255, 0.5 );
-        }
     }
-    ._2dk__gamepad__up-left {
-        &:after {
-            right: 5px;
-            bottom: 17px;
-            transform: rotate( -45deg ) translate3d( 0, 16px, 0 );
-        }
+    ._2dk__gamepad__up-right:after,
+    ._2dk__gamepad__up-left:after,
+    ._2dk__gamepad__down-right:after,
+    ._2dk__gamepad__down-left:after {
+        width: 0;
+        height: 0;
+        content: "";
+        position: absolute;
+        border-left: 32px solid transparent;
+        border-right: 32px solid transparent;
+        border-top: 40px solid rgba( 255, 255, 255, 0.25 );
+        border-radius: 50%;
     }
-    ._2dk__gamepad__up-right {
-        &:after {
-            left: 5px;
-            bottom: 17px;
-            transform: rotate( 45deg ) translate3d( 0, 16px, 0 );
-        }
+    ._2dk__gamepad__up-right.is-active:after,
+    ._2dk__gamepad__up-left.is-active:after,
+    ._2dk__gamepad__down-right.is-active:after,
+    ._2dk__gamepad__down-left.is-active:after {
+        border-top-color: rgba( 255, 255, 255, 0.5 );
     }
-    ._2dk__gamepad__down-left {
-        &:after {
-            top: 17px;
-            right: 5px;
-            transform: rotate( -135deg ) translate3d( 0, 16px, 0 );
-        }
+    ._2dk__gamepad__up-left:after {
+        right: 5px;
+        bottom: 17px;
+        transform: rotate( -45deg ) translate3d( 0, 16px, 0 );
     }
-    ._2dk__gamepad__down-right {
-        &:after {
-            top: 17px;
-            left: 5px;
-            transform: rotate( 135deg ) translate3d( 0, 16px, 0 );
-        }
+    ._2dk__gamepad__up-right:after {
+        left: 5px;
+        bottom: 17px;
+        transform: rotate( 45deg ) translate3d( 0, 16px, 0 );
+    }
+    ._2dk__gamepad__down-left:after {
+        top: 17px;
+        right: 5px;
+        transform: rotate( -135deg ) translate3d( 0, 16px, 0 );
+    }
+    ._2dk__gamepad__down-right:after {
+        top: 17px;
+        left: 5px;
+        transform: rotate( 135deg ) translate3d( 0, 16px, 0 );
     }
     ._2dk__gamepad__a {
         width: 64px;
@@ -171,19 +164,15 @@
 
     ._2dk__gamepad__sprite {
         display: block;
-
-        & + span {
-            display: none;
-        }
     }
 
-    // Hide the gamepad when the menu is active
-    ._2dk__menu {
-        &.is-active ~ ._2dk__gamepad {
-            ._2dk__gamepad__dpad,
-            ._2dk__gamepad__btns {
-                display: none;
-            }
-        }
+    ._2dk__gamepad__sprite + span {
+        display: none;
+    }
+
+    /* Hide the gamepad when the menu is active */
+    ._2dk__menu.is-active ~ ._2dk__gamepad ._2dk__gamepad__dpad,
+    ._2dk__menu.is-active ~ ._2dk__gamepad ._2dk__gamepad__btns {
+        display: none;
     }
 }

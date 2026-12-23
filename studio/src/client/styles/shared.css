@@ -49,11 +49,10 @@ datalist {
     font-size: var( --font-size-icons );
     cursor: pointer;
     pointer-events: none;
-
-    &.js-hide-layer,
-    &.js-sound-button {
-        pointer-events: auto;
-    }
+}
+.icon.js-hide-layer,
+.icon.js-sound-button {
+    pointer-events: auto;
 }
 .icon--nudge {
     margin-right: 10px;
@@ -76,27 +75,24 @@ datalist {
     box-sizing: border-box;
     display: inline-block;
     font-size: var( --font-size-forms );
-
-    &:focus {
-        outline: none;
-    }
+}
+.input:focus {
+    outline: none;
 }
 .textarea {
     height: 96px;
     transition: height 200ms ease;
-
-    &:focus {
-        height: 256px;
-    }
+}
+.textarea:focus {
+    height: 256px;
 }
 .select {
     position: relative;
     font-family: "panicsans";
     color: var( --grey );
-
-    &[disabled]:after {
-        display: none;
-    }
+}
+.select[disabled]:after {
+    display: none;
 }
 .select__icon {
     position: absolute;
@@ -120,11 +116,10 @@ datalist {
     width: 100%;
     -webkit-appearance: none;
     font-size: var( --font-size-forms );
-
-    &:focus {
-        outline: none;
-        border: 1px solid var( --grey );
-    }
+}
+.select__field:focus {
+    outline: none;
+    border: 1px solid var( --grey );
 }
 .check {
     margin: 0;
@@ -134,15 +129,12 @@ datalist {
     display: flex;
     align-items: center;
     font-size: var( --font-size-forms );
-
-    & + .checkbox {
-        margin-left: 32px;
-    }
 }
-button {
-    &:focus {
-        outline: 0;
-    }
+.checkbox + .checkbox {
+    margin-left: 32px;
+}
+button:focus {
+    outline: 0;
 }
 .button {
     border: 0;

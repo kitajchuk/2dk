@@ -25,18 +25,18 @@
     "serve:dev": "esbuild --servedir=dist",
     "watch": "concurrently \"yarn watch:src\" \"yarn watch:studio\" \"yarn watch:games\" \"yarn watch:public\"",
     "watch:src": "chokidar \"src/**/*\" -c \"yarn build:2dk && yarn build:app && yarn copy\"",
-    "watch:studio": "chokidar \"studio/src/client/**/*.scss\" -c \"yarn build:studio\"",
+    "watch:studio": "chokidar \"studio/src/client/**/*.css\" -c \"yarn build:studio\"",
     "watch:games": "chokidar \"studio/games/**/*\" -c \"yarn copy:games\"",
     "watch:public": "chokidar \"public/index.html\" -c \"cp -R ./public/index.html ./dist/index.html\"",
     "prebuild": "rm -rf dist && mkdir dist",
     "build": "yarn build:dist && yarn build:2dk && yarn build:app && yarn build:studio",
     "postbuild": "yarn copy && node games.js",
     "build:dist": "cp -R ./public/* ./dist/",
-    "postbuild:dist": "sass --no-source-map --style=compressed ./src/styles/2dk.scss ./dist/2dk.css",
+    "postbuild:dist": "esbuild ./src/styles/2dk.css --bundle --minify --external:'*.woff' --outfile=./dist/2dk.css",
     "build:2dk": "esbuild ./src/lib/index.js --bundle --minify --target=esnext --outfile=./studio/public/js/2dk.js",
-    "postbuild:2dk": "sass --no-source-map --style=compressed ./src/styles/2dk.scss ./studio/src/templates/2dk.css",
+    "postbuild:2dk": "esbuild ./src/styles/2dk.css --bundle --minify --external:'*.woff' --outfile=./studio/src/templates/2dk.css",
     "build:app": "esbuild ./src/app.js --bundle --minify --target=esnext --outfile=./studio/src/templates/app.js",
-    "build:studio": "sass --no-source-map --style=compressed ./studio/src/client/styles/studio.scss ./studio/public/css/studio.css",
+    "build:studio": "esbuild ./studio/src/client/styles/studio.css --bundle --minify --external:'*.woff' --outfile=./studio/public/css/studio.css",
     "copy": "yarn copy:the_missing_link && yarn copy:games",
     "copy:the_missing_link": "cp ./studio/src/templates/2dk.css ./studio/games/the_missing_link && cp ./studio/src/templates/app.js ./studio/games/the_missing_link",
     "copy:games": "cp -R ./studio/games/ ./dist/games/"
@@ -45,7 +45,6 @@
     "chokidar-cli": "^3.0.0",
     "concurrently": "^9.1.2",
     "esbuild": "^0.25.2",
-    "sass-embedded": "^1.86.0",
     "shelljs": "^0.9.2"
   }
 }
