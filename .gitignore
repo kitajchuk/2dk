@@ -31,3 +31,8 @@ studio/src/templates/app.js
 # Node / npm
 node_modules
 npm-debug.log
+
+
+.cursor
+.codegraph
+docs
