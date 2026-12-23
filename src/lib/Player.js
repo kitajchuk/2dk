@@ -135,10 +135,8 @@ export default class Player extends Controller {
                 }
                 
                 this.frame++;
+                this.render();
             }
-
-            // Render at refresh rate
-            this.render();
         };
 
         // Start the animation loop
