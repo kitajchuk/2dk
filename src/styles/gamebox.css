@@ -10,6 +10,8 @@
 
     ._2dk__layer {
         z-index: 1;
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
     }
     
 }

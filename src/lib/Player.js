@@ -475,8 +475,9 @@ export default class Player extends Controller {
             width: cameraWidth,
             height: cameraHeight,
         });
-        this.renderLayer.canvas.width = cameraWidth * this.resolution;
-        this.renderLayer.canvas.height = cameraHeight * this.resolution;
+        // Scale the native camera canvas into the screen
+        this.renderLayer.canvas.style.width = "100%";
+        this.renderLayer.canvas.style.height = "100%";
 
         this.gbox.appendChild( this.renderLayer.canvas );
         this.screen.appendChild( this.gbox );
