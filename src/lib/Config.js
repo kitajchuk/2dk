@@ -6,12 +6,28 @@ const getStyleVar = ( prop ) => {
 };
 
 
+const getStyleTime = ( prop ) => {
+    const value = getStyleVar( prop ).trim();
+    const amount = parseFloat( value );
+
+    if ( value.endsWith( "ms" ) ) {
+        return amount;
+    }
+
+    if ( value.endsWith( "s" ) ) {
+        return amount * 1000;
+    }
+
+    return amount;
+};
+
+
 
 const Config = {
     player: {
         fps: 60,
-        fadeDur: parseInt( getStyleVar( "--fade-duration" ), 10 ),
-        hideDur: parseInt( getStyleVar( "--hide-duration" ), 10 ),
+        fadeDur: getStyleTime( "--fade-duration" ),
+        hideDur: getStyleTime( "--hide-duration" ),
         deviceResolution: 2,
     },
     physics: {
