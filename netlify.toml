@@ -3,10 +3,10 @@
   publish = "dist"
 
 [context.production]
-  environment = { NODE_VERSION = "20.18.0" }
+  environment = { NODE_VERSION = "24.14.1" }
 
 [context.deploy-preview]
-  environment = { NODE_VERSION = "20.18.0" }
+  environment = { NODE_VERSION = "24.14.1" }
 
 [context.branch-deploy]
-  environment = { NODE_VERSION = "20.18.0" }
+  environment = { NODE_VERSION = "24.14.1" }
