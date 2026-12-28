@@ -79,6 +79,8 @@ export default class ActiveTiles {
                     this.previousElapsed = null;
                     this.frame = 0;
                 }
+
+                this.map.markTexturesDirty();
             }
 
         } else {
@@ -212,6 +214,7 @@ export default class ActiveTiles {
         // This greatly simplifies the logic for rendering the map after we've interacted with the tile
         // since on the next frame the texture will be updated to show the new tile state
         this.map.data.textures[ this.data.layer ][ coords[ 1 ] ][ coords[ 0 ] ].pop();
+        this.map.markTexturesDirty();
     }
 
 

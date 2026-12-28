@@ -58,7 +58,24 @@ export default class Map {
             height: 0,
         };
         this._tileCoords = [ 0, 0 ];
+        this._texX = null;
+        this._texY = null;
+        this._texturesDirty = true;
+        this._shiftHeroX = null;
+        this._shiftHeroY = null;
+        this._shiftHeroZ = null;
+        this._shiftCompanionX = null;
+        this._shiftCompanionY = null;
+        this._shiftLiftedX = null;
+        this._shiftLiftedY = null;
+        this._shiftHasCompanion = false;
+        this._shiftHasLifted = false;
         this.initMap( data );
+    }
+
+
+    markTexturesDirty () {
+        this._texturesDirty = true;
     }
 
 
@@ -146,6 +163,9 @@ export default class Map {
         this.offgridTiles = [];
 
         this.ensureTileWindow();
+        this.markTexturesDirty();
+        this._texX = null;
+        this._texY = null;
     }
 
 
@@ -469,9 +489,75 @@ export default class Map {
         renderBox.height = this.camera.height + this.data.tilesize;
 
         this.getBleed( renderBox );
-        this.getTextures( renderBox );
+
+        const originChanged = renderBox.x !== this._texX || renderBox.y !== this._texY;
+        const rebuildBackground = originChanged || this._texturesDirty;
+        const rebuildForeground = rebuildBackground || this.foregroundShiftChanged();
+
+        if ( rebuildBackground ) {
+            this.getTextures( renderBox, "background" );
+            this._texX = renderBox.x;
+            this._texY = renderBox.y;
+            this._texturesDirty = false;
+        }
+
+        if ( rebuildForeground ) {
+            this.getTextures( renderBox, "foreground" );
+            this.storeForegroundShift();
+        }
 
         return renderBox;
+    }
+
+
+    foregroundShiftChanged () {
+        const hasCompanion = !!this.gamebox.companion;
+        const hasLifted = !!this.gamebox.hero.liftedTile;
+
+        if (
+            this.gamebox.hero.position.x !== this._shiftHeroX ||
+            this.gamebox.hero.position.y !== this._shiftHeroY ||
+            this.gamebox.hero.position.z !== this._shiftHeroZ ||
+            hasCompanion !== this._shiftHasCompanion ||
+            hasLifted !== this._shiftHasLifted
+        ) {
+            return true;
+        }
+
+        if (
+            hasCompanion &&
+            (
+                this.gamebox.companion.position.x !== this._shiftCompanionX ||
+                this.gamebox.companion.position.y !== this._shiftCompanionY
+            )
+        ) {
+            return true;
+        }
+
+        if (
+            hasLifted &&
+            (
+                this.gamebox.hero.liftedTile.position.x !== this._shiftLiftedX ||
+                this.gamebox.hero.liftedTile.position.y !== this._shiftLiftedY
+            )
+        ) {
+            return true;
+        }
+
+        return false;
+    }
+
+
+    storeForegroundShift () {
+        this._shiftHeroX = this.gamebox.hero.position.x;
+        this._shiftHeroY = this.gamebox.hero.position.y;
+        this._shiftHeroZ = this.gamebox.hero.position.z;
+        this._shiftHasCompanion = !!this.gamebox.companion;
+        this._shiftHasLifted = !!this.gamebox.hero.liftedTile;
+        this._shiftCompanionX = this.gamebox.companion ? this.gamebox.companion.position.x : null;
+        this._shiftCompanionY = this.gamebox.companion ? this.gamebox.companion.position.y : null;
+        this._shiftLiftedX = this.gamebox.hero.liftedTile ? this.gamebox.hero.liftedTile.position.x : null;
+        this._shiftLiftedY = this.gamebox.hero.liftedTile ? this.gamebox.hero.liftedTile.position.y : null;
     }
 
 
@@ -483,12 +569,16 @@ export default class Map {
     }
 
 
-    getTextures ( renderBox ) {
+    getTextures ( renderBox, onlyId = null ) {
         const height = ( renderBox.height / this.data.tilesize );
         const width = ( renderBox.width / this.data.tilesize );
         const ret = renderBox.textures;
 
         for ( const id in this.data.textures ) {
+            if ( onlyId && id !== onlyId ) {
+                continue;
+            }
+
             for ( let y = 0; y < height; y++ ) {
                 const row = ret[ id ][ y ];
                 const lookupY = renderBox.y + y;
