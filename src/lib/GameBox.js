@@ -48,8 +48,22 @@ export default class GameBox {
         this.map = new Map( initMapData, this );
 
         // Collision groups
-        this.collision = {};
-        this.renderBox = this.getRenderBox();
+        this.collision = {
+            colliders: [],
+            events: [],
+            activeTiles: [],
+            items: [],
+            npcs: [],
+            doors: [],
+            enemies: [],
+        };
+        this.renderBox = {
+            x: 0,
+            y: 0,
+            width: 0,
+            height: 0,
+        };
+        this.getRenderBox();
 
         // Hero
         initHeroData.spawn = initMapData.spawn[ initHeroData.spawn ];
@@ -183,16 +197,27 @@ export default class GameBox {
     // Pre-determine collision groups once per frame
     scan () {
         // Pre-calculate the render box for collision checks
-        this.renderBox = this.getRenderBox();
+        this.getRenderBox();
 
         // Update collision groups for use in collision checks
-        this.collision.colliders = this.getVisibleColliders();
-        this.collision.events = this.getVisibleEvents();
-        this.collision.activeTiles = this.getVisibleActiveTiles();
-        this.collision.items = this.getVisibleItems();
-        this.collision.npcs = this.getVisibleNPCs();
-        this.collision.doors = this.getVisibleNPCs( "doors" );
-        this.collision.enemies = this.getVisibleNPCs( "enemies" );
+        this.getVisibleColliders( this.collision.colliders );
+        this.getVisibleEvents( this.collision.events );
+        this.getVisibleActiveTiles( this.collision.activeTiles );
+        this.getVisibleItems( this.collision.items );
+        this.getVisibleNPCs( "npcs", this.collision.npcs );
+        this.getVisibleNPCs( "doors", this.collision.doors );
+        this.getVisibleNPCs( "enemies", this.collision.enemies );
+    }
+
+
+    resetCollisionGroups () {
+        this.collision.colliders.length = 0;
+        this.collision.events.length = 0;
+        this.collision.activeTiles.length = 0;
+        this.collision.items.length = 0;
+        this.collision.npcs.length = 0;
+        this.collision.doors.length = 0;
+        this.collision.enemies.length = 0;
     }
 
 
@@ -435,17 +460,17 @@ export default class GameBox {
         //  |    [ ][ ][ ][ ][ ][ ][ ]    |
         //  |    [ ][ ][ ][ ][ ][ ][ ]    |
         //  +-----------------------------+
-        return {
-            x: this.camera.x - this.map.data.tilesize * 2,
-            y: this.camera.y - this.map.data.tilesize * 2,
-            width: this.camera.width + ( this.map.data.tilesize * 4 ),
-            height: this.camera.height + ( this.map.data.tilesize * 4 ),
-        };
+        this.renderBox.x = this.camera.x - this.map.data.tilesize * 2;
+        this.renderBox.y = this.camera.y - this.map.data.tilesize * 2;
+        this.renderBox.width = this.camera.width + ( this.map.data.tilesize * 4 );
+        this.renderBox.height = this.camera.height + ( this.map.data.tilesize * 4 );
+
+        return this.renderBox;
     }
 
 
-    getVisibleColliders () {
-        const colliders = [];
+    getVisibleColliders ( colliders = [] ) {
+        colliders.length = 0;
 
         for ( let i = this.map.colliders.length; i--; ) {
             const collides = Utils.collide( this.renderBox, this.map.colliders[ i ] );
@@ -459,8 +484,8 @@ export default class GameBox {
     }
 
 
-    getVisibleEvents () {
-        const events = [];
+    getVisibleEvents ( events = [] ) {
+        events.length = 0;
 
         for ( let i = this.map.events.length; i--; ) {
             const collides = Utils.collide( this.renderBox, this.map.events[ i ].eventbox );
@@ -474,8 +499,8 @@ export default class GameBox {
     }
 
 
-    getVisibleNPCs ( type = "npcs" ) {
-        const npcs = [];
+    getVisibleNPCs ( type = "npcs", npcs = [] ) {
+        npcs.length = 0;
 
         for ( let i = this.map[ type ].length; i--; ) {
             const collides = Utils.collide( this.renderBox, this.map[ type ][ i ].getFullbox() );
@@ -489,8 +514,8 @@ export default class GameBox {
     }
 
 
-    getVisibleItems () {
-        const items = [];
+    getVisibleItems ( items = [] ) {
+        items.length = 0;
 
         for ( let i = this.map.items.length; i--; ) {
             const collides = Utils.collide( this.renderBox, this.map.items[ i ].getFullbox() );
@@ -504,8 +529,8 @@ export default class GameBox {
     }
 
 
-    getVisibleActiveTiles () {
-        const activeTiles = [];
+    getVisibleActiveTiles ( activeTiles = [] ) {
+        activeTiles.length = 0;
 
         for ( let i = this.map.activeTiles.length; i--; ) {
             for ( let j = this.map.activeTiles[ i ].pushed.length; j--; ) {
@@ -888,7 +913,7 @@ export default class GameBox {
         this.player.hardStop();
 
         // Reset collision groups
-        this.collision = {};
+        this.resetCollisionGroups();
 
         // Fade out...
         this.player.fadeOut().then(() => {
