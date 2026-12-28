@@ -26,6 +26,20 @@ export default class Map {
         this.gamequest = this.gamebox.gamequest;
         this.player = this.gamebox.player;
         this.camera = this.gamebox.camera;
+        this.draw = {
+            background: {
+                layer: "background",
+                render: () => this.renderTextures( "background" ),
+            },
+            offgrid: {
+                layer: "background",
+                render: () => this.renderOffgridTiles(),
+            },
+            foreground: {
+                layer: "foreground",
+                render: () => this.renderTextures( "foreground" ),
+            },
+        };
         this.initMap( data );
     }
 
@@ -285,16 +299,10 @@ export default class Map {
         this.renderBox = this.getRenderbox();
 
         // Draw background textures
-        this.gamebox.renderQueue.add({
-            render: this.renderTextures.bind( this, "background" ),
-            layer: "background",
-        });
+        this.gamebox.renderQueue.add( this.draw.background );
 
         // Draw offgrid tiles
-        this.gamebox.renderQueue.add({
-            render: this.renderOffgridTiles.bind( this ),
-            layer: "background",
-        });
+        this.gamebox.renderQueue.add( this.draw.offgrid );
 
         // Draw offgrid tiles
         this.renderOffgridTiles();
@@ -303,10 +311,7 @@ export default class Map {
         this.renderAllSprites();
 
         // Draw foreground textures
-        this.gamebox.renderQueue.add({
-            render: this.renderTextures.bind( this, "foreground" ),
-            layer: "foreground",
-        });
+        this.gamebox.renderQueue.add( this.draw.foreground );
     }
 
 

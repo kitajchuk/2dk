@@ -1078,15 +1078,18 @@ export class RenderQueue {
     constructor ( gamebox ) {
         this.gamebox = gamebox;
         this.player = this.gamebox.player;
-        this.clear();
-    }
-
-
-    clear () {
         this.background = [];
         this.sprites = [];
         this.foreground = [];
         this.elevation = [];
+    }
+
+
+    clear () {
+        this.background.length = 0;
+        this.sprites.length = 0;
+        this.foreground.length = 0;
+        this.elevation.length = 0;
     }
 
 
