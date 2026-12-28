@@ -40,6 +40,24 @@ export default class Map {
                 render: () => this.renderTextures( "foreground" ),
             },
         };
+        this._tileWindow = {
+            x: 0,
+            y: 0,
+            width: 0,
+            height: 0,
+            bleed: {
+                x: 0,
+                y: 0,
+            },
+            textures: {},
+        };
+        this._shiftTile = {
+            x: 0,
+            y: 0,
+            width: 0,
+            height: 0,
+        };
+        this._tileCoords = [ 0, 0 ];
         this.initMap( data );
     }
 
@@ -126,6 +144,41 @@ export default class Map {
 
         // Offgrid tiles
         this.offgridTiles = [];
+
+        this.ensureTileWindow();
+    }
+
+
+    ensureTileWindow () {
+        const tilesize = this.data.tilesize;
+        const width = this.camera.width + tilesize;
+        const height = this.camera.height + tilesize;
+        const cols = Math.ceil( width / tilesize );
+        const rows = height / tilesize;
+        const textures = this._tileWindow.textures;
+
+        this._tileWindow.width = width;
+        this._tileWindow.height = height;
+        this._shiftTile.width = tilesize;
+        this._shiftTile.height = tilesize;
+
+        for ( const id in this.data.textures ) {
+            if ( !textures[ id ] ) {
+                textures[ id ] = [];
+            }
+
+            const layer = textures[ id ];
+
+            layer.length = rows;
+
+            for ( let y = 0; y < rows; y++ ) {
+                if ( !layer[ y ] ) {
+                    layer[ y ] = [];
+                }
+
+                layer[ y ].length = cols;
+            }
+        }
     }
 
 
@@ -405,47 +458,44 @@ export default class Map {
 
 
     getRenderbox () {
-        const renderBox = {
-            // Floor the camera position to snap to the tile grid (top-left corner)
-            x: Math.floor( this.camera.x / this.data.tilesize ),
-            y: Math.floor( this.camera.y / this.data.tilesize ),
-            // Add one tile size to the width and height to ensure we capture all tiles
-            // in the camera view (including the top-left corner)
-            width: this.camera.width + this.data.tilesize,
-            height: this.camera.height + this.data.tilesize,
-            bleed: {},
-            textures: {},
-        };
+        const renderBox = this._tileWindow;
 
-        renderBox.bleed = this.getBleed( renderBox );
-        renderBox.textures = this.getTextures( renderBox );
+        // Floor the camera position to snap to the tile grid (top-left corner)
+        renderBox.x = Math.floor( this.camera.x / this.data.tilesize );
+        renderBox.y = Math.floor( this.camera.y / this.data.tilesize );
+        // Add one tile size to the width and height to ensure we capture all tiles
+        // in the camera view (including the top-left corner)
+        renderBox.width = this.camera.width + this.data.tilesize;
+        renderBox.height = this.camera.height + this.data.tilesize;
+
+        this.getBleed( renderBox );
+        this.getTextures( renderBox );
 
         return renderBox;
     }
 
 
     getBleed ( renderBox ) {
-        return {
-            x: -Math.floor( this.camera.x - ( renderBox.x * this.data.tilesize ) ),
-            y: -Math.floor( this.camera.y - ( renderBox.y * this.data.tilesize ) ),
-        };
+        renderBox.bleed.x = -Math.floor( this.camera.x - ( renderBox.x * this.data.tilesize ) );
+        renderBox.bleed.y = -Math.floor( this.camera.y - ( renderBox.y * this.data.tilesize ) );
+
+        return renderBox.bleed;
     }
 
 
     getTextures ( renderBox ) {
         const height = ( renderBox.height / this.data.tilesize );
         const width = ( renderBox.width / this.data.tilesize );
-        const ret = {};
+        const ret = renderBox.textures;
 
         for ( const id in this.data.textures ) {
-            ret[ id ] = [];
-
             for ( let y = 0; y < height; y++ ) {
-                ret[ id ][ y ] = [];
-
+                const row = ret[ id ][ y ];
                 const lookupY = renderBox.y + y;
 
                 if ( this.data.textures[ id ][ lookupY ] ) {
+                    let cols = 0;
+
                     for ( let x = 0; x < width; x++ ) {
                         const lookupX = renderBox.x + x;
 
@@ -453,7 +503,9 @@ export default class Map {
                             const celsCopy = [ ...this.data.textures[ id ][ lookupY ][ lookupX ] ];
 
                             if ( id === "background" ) {
-                                ret[ id ][ y ][ x ] = this.getActiveTile( [ lookupX, lookupY ], celsCopy );
+                                this._tileCoords[ 0 ] = lookupX;
+                                this._tileCoords[ 1 ] = lookupY;
+                                row[ x ] = this.getActiveTile( this._tileCoords, celsCopy );
 
                             // Foreground...
                             } else {
@@ -462,14 +514,21 @@ export default class Map {
                                 // Shift foreground behind hero render if textures and hero position determine so
                                 // This is only supported if the background texture matches the foreground texture
                                 // so we can just set the foreground tile to 0 and let the background tile render instead
-                                ret[ id ][ y ][ x ] = isShiftableForeground ? 0 : celsCopy;
+                                row[ x ] = isShiftableForeground ? 0 : celsCopy;
                             }
-                            
+
                         // Empty textures are represented as 0 in the texture matrix (data)
                         } else {
-                            ret[ id ][ y ][ x ] = 0;
+                            row[ x ] = 0;
                         }
+
+                        cols++;
                     }
+
+                    row.length = cols;
+
+                } else {
+                    row.length = 0;
                 }
             }
         }
@@ -480,20 +539,16 @@ export default class Map {
 
     checkShiftableForeground ( lookupY, lookupX, fgCel ) {
         // Check if the foreground tile collides with the hero or companion before we even consider shifting
-        const tile = {
-            x: lookupX * this.data.tilesize,
-            y: lookupY * this.data.tilesize,
-            width: this.data.tilesize,
-            height: this.data.tilesize,
-        };
+        const tile = this._shiftTile;
 
-        const collision = {
-            hero: Utils.overlaps( tile, this.gamebox.hero.getFullbox( null, true ) ),
-            companion: this.gamebox.companion ? Utils.overlaps( tile, this.gamebox.companion.getFullbox() ) : false,
-            liftedTile: this.gamebox.hero.liftedTile ? Utils.overlaps( tile, this.gamebox.hero.liftedTile.getFullbox() ) : false,
-        };
+        tile.x = lookupX * this.data.tilesize;
+        tile.y = lookupY * this.data.tilesize;
 
-        if ( !collision.hero && !collision.companion && !collision.liftedTile ) {
+        const heroCollision = Utils.overlaps( tile, this.gamebox.hero.getFullbox( null, true ) );
+        const companionCollision = this.gamebox.companion ? Utils.overlaps( tile, this.gamebox.companion.getFullbox() ) : false;
+        const liftedTileCollision = this.gamebox.hero.liftedTile ? Utils.overlaps( tile, this.gamebox.hero.liftedTile.getFullbox() ) : false;
+
+        if ( !heroCollision && !companionCollision && !liftedTileCollision ) {
             return false;
         }
 
