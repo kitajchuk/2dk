@@ -61,13 +61,18 @@ const Utils = {
     },
 
 
-    collide ( box1, box2, tolerance = 0 ) {
-        if (
+    overlaps ( box1, box2, tolerance = 0 ) {
+        return (
             (box1.x + tolerance) < (box2.x + box2.width - tolerance) &&
             (box1.x + box1.width - tolerance) > (box2.x + tolerance) &&
             (box1.y + tolerance) < (box2.y + box2.height - tolerance) &&
             (box1.height + box1.y - tolerance) > (box2.y + tolerance)
-        ) {
+        );
+    },
+
+
+    collide ( box1, box2, tolerance = 0 ) {
+        if ( this.overlaps( box1, box2, tolerance ) ) {
             return {
                 // box1.x1 snapped to ZERO
                 x: Math.max( 0, ( box1.x - box2.x ) ),

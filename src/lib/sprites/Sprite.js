@@ -197,7 +197,7 @@ export default class Sprite {
 * Default behavior for a Sprite is to be static but with Physics forces
 *******************************************************************************/
     visible () {
-        this.onscreen = Utils.collide( this.gamebox.camera, this.getFullbox() );
+        this.onscreen = Utils.overlaps( this.gamebox.camera, this.getFullbox() );
         
         // Don't mess with Hero sprites (e.g. mask FX or lifted tile etc...)
         if ( !this.hero ) {
@@ -465,7 +465,7 @@ export default class Sprite {
             collision.map &&
             collision.event &&
             this.elevation &&
-            Utils.collide( collision.map, collision.event.eventbox )
+            Utils.overlaps( collision.map, collision.event.eventbox )
         );
 
         return { isElevationEvent, isElevationCollider, wasElevationEvent };

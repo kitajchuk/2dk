@@ -483,9 +483,9 @@ export default class Map {
         };
 
         const collision = {
-            hero: Utils.collide( tile, this.gamebox.hero.getFullbox( null, true ) ),
-            companion: this.gamebox.companion ? Utils.collide( tile, this.gamebox.companion.getFullbox() ) : false,
-            liftedTile: this.gamebox.hero.liftedTile ? Utils.collide( tile, this.gamebox.hero.liftedTile.getFullbox() ) : false,
+            hero: Utils.overlaps( tile, this.gamebox.hero.getFullbox( null, true ) ),
+            companion: this.gamebox.companion ? Utils.overlaps( tile, this.gamebox.companion.getFullbox() ) : false,
+            liftedTile: this.gamebox.hero.liftedTile ? Utils.overlaps( tile, this.gamebox.hero.liftedTile.getFullbox() ) : false,
         };
 
         if ( !collision.hero && !collision.companion && !collision.liftedTile ) {

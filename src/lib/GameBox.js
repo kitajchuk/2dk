@@ -473,9 +473,7 @@ export default class GameBox {
         colliders.length = 0;
 
         for ( let i = this.map.colliders.length; i--; ) {
-            const collides = Utils.collide( this.renderBox, this.map.colliders[ i ] );
-
-            if ( collides ) {
+            if ( Utils.overlaps( this.renderBox, this.map.colliders[ i ] ) ) {
                 colliders.push( this.map.colliders[ i ] );
             }
         }
@@ -488,9 +486,7 @@ export default class GameBox {
         events.length = 0;
 
         for ( let i = this.map.events.length; i--; ) {
-            const collides = Utils.collide( this.renderBox, this.map.events[ i ].eventbox );
-
-            if ( collides ) {
+            if ( Utils.overlaps( this.renderBox, this.map.events[ i ].eventbox ) ) {
                 events.push( this.map.events[ i ] );
             }
         }
@@ -503,9 +499,7 @@ export default class GameBox {
         npcs.length = 0;
 
         for ( let i = this.map[ type ].length; i--; ) {
-            const collides = Utils.collide( this.renderBox, this.map[ type ][ i ].getFullbox() );
-
-            if ( collides ) {
+            if ( Utils.overlaps( this.renderBox, this.map[ type ][ i ].getFullbox() ) ) {
                 npcs.push( this.map[ type ][ i ] );
             }
         }
@@ -518,9 +512,7 @@ export default class GameBox {
         items.length = 0;
 
         for ( let i = this.map.items.length; i--; ) {
-            const collides = Utils.collide( this.renderBox, this.map.items[ i ].getFullbox() );
-
-            if ( collides ) {
+            if ( Utils.overlaps( this.renderBox, this.map.items[ i ].getFullbox() ) ) {
                 items.push( this.map.items[ i ] );
             }
         }
@@ -534,9 +526,7 @@ export default class GameBox {
 
         for ( let i = this.map.activeTiles.length; i--; ) {
             for ( let j = this.map.activeTiles[ i ].pushed.length; j--; ) {
-                const collides = Utils.collide( this.renderBox, this.map.activeTiles[ i ].pushed[ j ] );
-
-                if ( collides ) {
+                if ( Utils.overlaps( this.renderBox, this.map.activeTiles[ i ].pushed[ j ] ) ) {
                     activeTiles.push( this.map.activeTiles[ i ] );
                     break;
                 }
@@ -591,7 +581,7 @@ export default class GameBox {
         }
 
         const lookbox = Utils.func( sprite.getHitbox ) ? sprite.getHitbox( poi ) : sprite;
-        return Utils.collide( lookbox, this.hero.hitbox );
+        return Utils.overlaps( lookbox, this.hero.hitbox );
     }
 
 
@@ -624,7 +614,7 @@ export default class GameBox {
         const lookbox = this.getNormalizedLookbox( poi, sprite );
 
         for ( let i = this.collision.colliders.length; i--; ) {
-            if ( Utils.collide( lookbox, this.collision.colliders[ i ] ) ) {
+            if ( Utils.overlaps( lookbox, this.collision.colliders[ i ] ) ) {
                 return this.collision.colliders[ i ];
             }
         }
@@ -660,7 +650,7 @@ export default class GameBox {
     // NPCs just need to avoid event boxes entirely...
     checkEventsNPC ( poi, sprite ) {
         for ( let i = this.collision.events.length; i--; ) {
-            const collides = Utils.collide( sprite.getHitbox( poi ), this.collision.events[ i ].eventbox );
+            const collides = Utils.overlaps( sprite.getHitbox( poi ), this.collision.events[ i ].eventbox );
 
             if ( collides ) {
                 if ( this.collision.events[ i ].isBlockedByTile() ) {
@@ -694,7 +684,7 @@ export default class GameBox {
                 continue;
             }
             
-            if (  Utils.collide( lookbox, npcs[ i ].hitbox ) ) {
+            if (  Utils.overlaps( lookbox, npcs[ i ].hitbox ) ) {
                 return npcs[ i ];
             }
         }
@@ -717,7 +707,7 @@ export default class GameBox {
         const lookbox = this.getNormalizedLookbox( poi, sprite );
 
         for ( let i = this.collision.items.length; i--; ) {
-            if ( Utils.collide( lookbox, this.collision.items[ i ].hitbox ) ) {
+            if ( Utils.overlaps( lookbox, this.collision.items[ i ].hitbox ) ) {
                 return this.collision.items[ i ];
             }
         }

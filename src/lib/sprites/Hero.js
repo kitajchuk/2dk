@@ -1411,7 +1411,7 @@ export default class Hero extends Sprite {
 
         if ( swimTiles && swimTiles.length ) {
             return swimTiles.some( ( tile ) => {
-                return Utils.collide( tile.tilebox, this.footbox, tolerance );
+                return Utils.overlaps( tile.tilebox, this.footbox, tolerance );
             });
         }
 
@@ -1473,13 +1473,13 @@ export default class Hero extends Sprite {
 
         if ( fallTiles && fallTiles.length ) {
             return fallTiles.some( ( tile ) => {
-                return Utils.collide( tile.tilebox, this.footbox, tolerance );
+                return Utils.overlaps( tile.tilebox, this.footbox, tolerance );
             });
         }
 
         if ( empty ) {
             const emptyTile = empty.find( ( tile ) => {
-                return Utils.collide( tile, this.footbox, tolerance );
+                return Utils.overlaps( tile, this.footbox, tolerance );
             });
 
             if ( !emptyTile ) {

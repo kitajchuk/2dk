@@ -94,8 +94,8 @@ export default class MapEvent {
     // Gate access to the elevation event based on the sprite's position
     checkElevationAccess ( poi, sprite ) {
         return (
-            Utils.collide( this.spacerOne, sprite.hitbox ) ||
-            Utils.collide( this.spacerTwo, sprite.hitbox )
+            Utils.overlaps( this.spacerOne, sprite.hitbox ) ||
+            Utils.overlaps( this.spacerTwo, sprite.hitbox )
         );
     }
 
