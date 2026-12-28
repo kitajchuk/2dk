@@ -268,6 +268,12 @@ export class TileBox {
         this.mapId = this.activeTiles.getMapId( this.coords );
         this.pushed = null;
         this.layer = Config.layers.SPRITES;
+        this._hitboxScratch = {
+            x: this.x,
+            y: this.y,
+            width: this.width,
+            height: this.height,
+        };
 
         // Apply initial perceptionBox
         this.applyHitbox();
@@ -354,11 +360,11 @@ export class TileBox {
 
 
     getHitbox ( poi ) {
-        return {
-            x: poi.x,
-            y: poi.y,
-            width: this.hitbox.width,
-            height: this.hitbox.height,
-        };
+        this._hitboxScratch.x = poi.x;
+        this._hitboxScratch.y = poi.y;
+        this._hitboxScratch.width = this.hitbox.width;
+        this._hitboxScratch.height = this.hitbox.height;
+
+        return this._hitboxScratch;
     }
 }

@@ -73,6 +73,25 @@ export default class Sprite {
             x: this.position.x + ( this.width / 2 ),
             y: this.position.y + ( this.height / 2 ),
         };
+        // Scratch boxes for speculative collision checks
+        this._hitboxScratch = {
+            x: this.hitbox.x,
+            y: this.hitbox.y,
+            width: this.hitbox.width,
+            height: this.hitbox.height,
+        };
+        this._footboxScratch = {
+            x: this.footbox.x,
+            y: this.footbox.y,
+            width: this.footbox.width,
+            height: this.footbox.height,
+        };
+        this._fullboxScratch = {
+            x: this.position.x,
+            y: this.position.y,
+            width: this.width,
+            height: this.height,
+        };
         this.perceptionBox = Utils.getPerceptionBox(
             this.position,
             this.width,
@@ -656,22 +675,22 @@ export default class Sprite {
 
 
     getHitbox ( poi ) {
-        return {
-            x: poi.x + ( this.data.hitbox.x / this.scale ),
-            y: poi.y + ( this.data.hitbox.y / this.scale ),
-            width: this.hitbox.width,
-            height: this.hitbox.height,
-        };
+        this._hitboxScratch.x = poi.x + ( this.data.hitbox.x / this.scale );
+        this._hitboxScratch.y = poi.y + ( this.data.hitbox.y / this.scale );
+        this._hitboxScratch.width = this.hitbox.width;
+        this._hitboxScratch.height = this.hitbox.height;
+
+        return this._hitboxScratch;
     }
 
 
     getFootbox ( poi ) {
-        return {
-            x: poi.x + ( this.data.hitbox.x / this.scale ),
-            y: poi.y + ( ( this.data.hitbox.y / this.scale ) + ( this.hitbox.height / 2 ) ),
-            width: this.footbox.width,
-            height: this.footbox.height,
-        };
+        this._footboxScratch.x = poi.x + ( this.data.hitbox.x / this.scale );
+        this._footboxScratch.y = poi.y + ( ( this.data.hitbox.y / this.scale ) + ( this.hitbox.height / 2 ) );
+        this._footboxScratch.width = this.footbox.width;
+        this._footboxScratch.height = this.footbox.height;
+
+        return this._footboxScratch;
     }
 
 
@@ -679,12 +698,12 @@ export default class Sprite {
         const pos = poi || this.position;
         const z = includeZ ? pos.z : 0;
 
-        return {
-            x: pos.x,
-            y: pos.y + z,
-            width: this.width,
-            height: this.height,
-        };
+        this._fullboxScratch.x = pos.x;
+        this._fullboxScratch.y = pos.y + z;
+        this._fullboxScratch.width = this.width;
+        this._fullboxScratch.height = this.height;
+
+        return this._fullboxScratch;
     }
 
 
