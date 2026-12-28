@@ -92,11 +92,20 @@ export default class Sprite {
             width: this.width,
             height: this.height,
         };
-        this.perceptionBox = Utils.getPerceptionBox(
+        this.perceptionBox = {
+            tileBox: {
+                x: 0,
+                y: 0,
+                width: 0,
+                height: 0,
+            },
+        };
+        Utils.updatePerceptionBox(
             this.position,
             this.width,
             this.height,
-            this.map.data.tilesize
+            this.map.data.tilesize,
+            this.perceptionBox
         );
         this.spritecel = this.getCel();
         this.previousElapsed = null;
@@ -505,20 +514,19 @@ export default class Sprite {
         this.footbox.y = this.hitbox.y + ( this.hitbox.height / 2 );
         this.center.x = this.hitbox.x + ( this.hitbox.width / 2 );
         this.center.y = this.hitbox.y + ( this.hitbox.height / 2 );
-        this.perceptionBox = Utils.getPerceptionBox(
+        Utils.updatePerceptionBox(
             this.position,
             this.width,
             this.height,
-            this.map.data.tilesize
+            this.map.data.tilesize,
+            this.perceptionBox
         );
     }
 
 
     applyOffset () {
-        this.offset = {
-            x: this.position.x - this.gamebox.camera.x,
-            y: this.position.y - this.gamebox.camera.y,
-        };
+        this.offset.x = this.position.x - this.gamebox.camera.x;
+        this.offset.y = this.position.y - this.gamebox.camera.y;
     }
 
 

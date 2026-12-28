@@ -274,6 +274,20 @@ export class TileBox {
             width: this.width,
             height: this.height,
         };
+        this.hitbox = {
+            x: this.x,
+            y: this.y,
+            width: this.width,
+            height: this.height,
+        };
+        this.perceptionBox = {
+            tileBox: {
+                x: 0,
+                y: 0,
+                width: 0,
+                height: 0,
+            },
+        };
 
         // Apply initial perceptionBox
         this.applyHitbox();
@@ -344,17 +358,16 @@ export class TileBox {
 
 
     applyHitbox () {
-        this.hitbox = {
-            x: this.x,
-            y: this.y,
-            width: this.width,
-            height: this.height,
-        };
-        this.perceptionBox = Utils.getPerceptionBox(
+        this.hitbox.x = this.x;
+        this.hitbox.y = this.y;
+        this.hitbox.width = this.width;
+        this.hitbox.height = this.height;
+        Utils.updatePerceptionBox(
             this, // { x, y, ... }
             this.width,
             this.height,
-            this.map.data.tilesize
+            this.map.data.tilesize,
+            this.perceptionBox
         );
     }
 

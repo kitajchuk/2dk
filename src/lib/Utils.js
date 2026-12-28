@@ -112,23 +112,17 @@ const Utils = {
     },
 
 
-    getPerceptionBox ( position, width, height, tileSize ) {
-        const topLeft = {
-            x: Math.floor( position.x / tileSize ),
-            y: Math.floor( position.y / tileSize ),
-        };
-        const bottomRight = {
-            x: Math.floor( ( position.x + width ) / tileSize ),
-            y: Math.floor( ( position.y + height ) / tileSize ),
-        };
+    updatePerceptionBox ( position, width, height, tileSize, perceptionBox ) {
+        const topLeftX = Math.floor( position.x / tileSize );
+        const topLeftY = Math.floor( position.y / tileSize );
+        const bottomRightX = Math.floor( ( position.x + width ) / tileSize );
+        const bottomRightY = Math.floor( ( position.y + height ) / tileSize );
 
         // Tilebox is so we can narrow the scope of texture checks with getNearestEmptyTiles()
-        const tileBox = {
-            x: topLeft.x - 1,
-            y: topLeft.y - 1,
-            width: bottomRight.x - topLeft.x + 3,
-            height: bottomRight.y - topLeft.y + 3,
-        };
+        perceptionBox.tileBox.x = topLeftX - 1;
+        perceptionBox.tileBox.y = topLeftY - 1;
+        perceptionBox.tileBox.width = bottomRightX - topLeftX + 3;
+        perceptionBox.tileBox.height = bottomRightY - topLeftY + 3;
 
         // NOTE: Not in use but we'll need a REAL perception box for aggro logic later...
         // Hitbox is so we can narrow the scope of collision checks for everything else
@@ -139,8 +133,6 @@ const Utils = {
         //     width: width + tileSize * 2,
         //     height: height + tileSize * 2,
         // };
-
-        return { tileBox };
     },
 
 

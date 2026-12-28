@@ -18,6 +18,12 @@ export default class HUD {
             b: null,
         };
         this.gap = 8;
+        this.offsets = {
+            topLeft: {
+                x: 20,
+                y: 20,
+            },
+        };
     }
 
 
@@ -30,12 +36,8 @@ export default class HUD {
 
 
     render () {
-        this.offsets = {
-            topLeft: {
-                x: 20,
-                y: 20,
-            },
-        };
+        this.offsets.topLeft.x = 20;
+        this.offsets.topLeft.y = 20;
 
         this.renderHealth();
         this.renderMagic();

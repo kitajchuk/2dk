@@ -1180,10 +1180,8 @@ export default class Hero extends Sprite {
             return;
         }
         
-        this.offset = {
-            x: ( this.gamebox.camera.width / 2 ) - ( this.width / 2 ),
-            y: ( this.gamebox.camera.height / 2 ) - ( this.height / 2 ),
-        };
+        this.offset.x = ( this.gamebox.camera.width / 2 ) - ( this.width / 2 );
+        this.offset.y = ( this.gamebox.camera.height / 2 ) - ( this.height / 2 );
 
         if ( this.gamebox.camera.x <= 0 ) {
             this.offset.x = this.position.x;
