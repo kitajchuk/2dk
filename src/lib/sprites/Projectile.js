@@ -103,10 +103,6 @@ export default class Projectile extends Sprite {
 
 
     update () {
-        if ( !this.onscreen ) {
-            return;
-        }
-
         this.controls[ this.flightDir ] = true;
 
         this.handleFlight();

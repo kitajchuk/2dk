@@ -1596,10 +1596,6 @@ export class HeroProjectile extends Projectile {
 
 
     update () {
-        if ( !this.onscreen ) {
-            return;
-        }
-
         // TODO: This control handling could probably be improved...
 
         if ( this.hero.isProjectileLocked() || this.hero.projectileControlLocked ) {

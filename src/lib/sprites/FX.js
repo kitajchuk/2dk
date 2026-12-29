@@ -1,5 +1,6 @@
 import Sprite from "./Sprite";
 import Config from "../Config";
+import Utils from "../Utils";
 
 
 
@@ -24,6 +25,12 @@ export default class FX extends Sprite {
 
         super( data, map );
         this.paused = false;
+        this._spawnScratch = {
+            x: 0,
+            y: 0,
+            width: this.width,
+            height: this.height,
+        };
     }
 
 
@@ -32,7 +39,25 @@ export default class FX extends Sprite {
         // Call visible() on blit to assign onscreen property
         // Then update() and render() can use that rather than executing again
         if ( !this.visible() ) {
-            return;
+            // Kill FX still finish off-camera so they leave map.fx
+            if ( this.data.kill && !this.paused ) {
+                if ( this.previousElapsed === null ) {
+                    this.previousElapsed = elapsed;
+                }
+
+                this.applyFrame( elapsed );
+                return;
+            }
+
+            // Looping FX keep cycling while the emitter spawn is on camera
+            if ( this.data.kill || this.paused || !this.spawnOnCamera() ) {
+                if ( !this.data.kill ) {
+                    // Avoid a stale elapsed jump when looping FX return on camera
+                    this.previousElapsed = null;
+                }
+
+                return;
+            }
         }
 
         if ( this.paused ) {
@@ -48,6 +73,16 @@ export default class FX extends Sprite {
         }
 
         this.applyFrame( elapsed );
+    }
+
+
+    spawnOnCamera () {
+        const spawn = this.data.spawn || this.position;
+
+        this._spawnScratch.x = spawn.x;
+        this._spawnScratch.y = spawn.y;
+
+        return Utils.overlaps( this.gamebox.camera, this._spawnScratch );
     }
 
 
