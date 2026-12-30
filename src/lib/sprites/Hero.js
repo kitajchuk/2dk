@@ -776,8 +776,10 @@ export default class Hero extends Sprite {
             return;
         }
         
-        if ( this.spinCharged && this.spinCounter % 5 === 0 && !this.isSpinAttack() ) {
-            this.player.renderLayer.context.save();
+        const flashWeapon = this.spinCharged && this.spinCounter % 5 === 0 && !this.isSpinAttack();
+        const previousAlpha = this.player.renderLayer.context.globalAlpha;
+
+        if ( flashWeapon ) {
             this.player.renderLayer.context.globalAlpha = 0.25;
         }
 
@@ -795,7 +797,9 @@ export default class Hero extends Sprite {
             frame.height / this.scale
         );
 
-        this.player.renderLayer.context.restore();
+        if ( flashWeapon ) {
+            this.player.renderLayer.context.globalAlpha = previousAlpha;
+        }
         
         // Don't handle attack collision on the "windup" frame
         // Can always provide more control over which frames are checked

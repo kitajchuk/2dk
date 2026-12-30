@@ -121,6 +121,11 @@ export default class GameBox {
     }
 
 
+    resetTransform () {
+        this.player.renderLayer.context.setTransform( 1, 0, 0, 1, 0, 0 );
+    }
+
+
     pause ( paused ) {
         if ( paused ) {
             this.player.gameaudio.stopSound( this.currentMusic );
@@ -1119,8 +1124,10 @@ export class RenderQueue {
 
 
     safeRender ( sprite ) {
-        this.player.renderLayer.context.save();
         sprite.render();
-        this.player.renderLayer.context.restore();
+
+        // Isolate queued draws without snapshotting the full canvas state.
+        this.player.renderLayer.context.globalAlpha = 1;
+        this.gamebox.resetTransform();
     }
 }

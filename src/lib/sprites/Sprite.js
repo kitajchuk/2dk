@@ -309,15 +309,17 @@ export default class Sprite {
         let gapX = this.frameJacked ? false : this.data.verbs[ this.verb ][ this.dir ].gapX;
             gapX = gapX ? gapX * this.frame : 0;
 
-        this.player.renderLayer.context.save();
-        this.player.renderLayer.context.translate(
-            flipX ? this.width : 0,
-            flipY ? this.height : 0
-        );
-        this.player.renderLayer.context.scale(
-            flipX ? -1 : 1,
-            flipY ? -1 : 1
-        );
+
+        if ( flipX || flipY ) {
+            this.player.renderLayer.context.translate(
+                flipX ? this.width : 0,
+                flipY ? this.height : 0
+            );
+            this.player.renderLayer.context.scale(
+                flipX ? -1 : 1,
+                flipY ? -1 : 1
+            );
+        }
 
         this.gamebox.draw(
             this.image,
@@ -331,7 +333,9 @@ export default class Sprite {
             this.height
         );
 
-        this.player.renderLayer.context.restore();
+        if ( flipX || flipY ) {
+            this.gamebox.resetTransform();
+        }
 
         if ( Utils.func( this.renderAfter ) ) {
             this.renderAfter();
@@ -485,7 +489,7 @@ export default class Sprite {
 * Applications
 *******************************************************************************/
     applyOpacity () {
-        if ( this.opacity ) {
+        if ( this.opacity && this.opacity !== 1 ) {
             this.player.renderLayer.context.globalAlpha = this.opacity;
         }
 
