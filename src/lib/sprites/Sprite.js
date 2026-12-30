@@ -32,6 +32,7 @@ export default class Sprite {
         };
         this.prio = this.position.y + this.height;
         this.onscreen = false;
+        this._allSpritesSynced = false;
         this.speed = Config.physics.speed;
         this.physics = {
             vx: ( this.data.vx || 0 ),
@@ -216,10 +217,14 @@ export default class Sprite {
 * Default behavior for a Sprite is to be static but with Physics forces
 *******************************************************************************/
     visible () {
+        const wasOnscreen = this.onscreen;
+
         this.onscreen = Utils.overlaps( this.gamebox.camera, this.getFullbox() );
         
         // Don't mess with Hero sprites (e.g. mask FX or lifted tile etc...)
-        if ( !this.hero ) {
+        if ( !this.hero && ( this.onscreen !== wasOnscreen || !this._allSpritesSynced ) ) {
+            this._allSpritesSynced = true;
+
             if ( !this.onscreen ) {
                 this.map.removeAllSprite( this );
             } else {

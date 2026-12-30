@@ -80,6 +80,12 @@ export default class Map {
             x1: -1,
             y1: -1,
         };
+        this._tileWindowBox = {
+            x: 0,
+            y: 0,
+            width: 0,
+            height: 0,
+        };
         this.initMap( data );
     }
 
@@ -472,6 +478,19 @@ export default class Map {
         range.y1 = Utils.limit( Math.floor( ( box.y + box.height - 1 ) / tilesize ), 0, this.data.tileheight - 1 );
 
         return range;
+    }
+
+
+    getTileWindowBox () {
+        const tilesize = this.data.tilesize;
+        const box = this._tileWindowBox;
+
+        box.x = Math.floor( this.camera.x / tilesize ) * tilesize;
+        box.y = Math.floor( this.camera.y / tilesize ) * tilesize;
+        box.width = this.camera.width + tilesize;
+        box.height = this.camera.height + tilesize;
+
+        return box;
     }
 
 

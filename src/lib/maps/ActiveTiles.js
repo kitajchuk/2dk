@@ -81,12 +81,37 @@ export default class ActiveTiles {
                     this.frame = 0;
                 }
 
-                this.map.markTexturesDirty();
+                if ( this.hasTileInWindow() ) {
+                    this.map.markTexturesDirty();
+                }
             }
 
         } else {
             this.frame = 0;
         }
+    }
+
+
+    hasTileInWindow () {
+        const range = this.map.getSpatialRange( this.map.getTileWindowBox() );
+        const x0 = range.x0;
+        const y0 = range.y0;
+        const x1 = range.x1;
+        const y1 = range.y1;
+
+        for ( let y = y0; y <= y1; y++ ) {
+            for ( let x = x0; x <= x1; x++ ) {
+                const cell = this.map._tileGrid[ y ][ x ];
+
+                for ( let i = cell.length; i--; ) {
+                    if ( cell[ i ].activeTiles === this ) {
+                        return true;
+                    }
+                }
+            }
+        }
+
+        return false;
     }
 
 
