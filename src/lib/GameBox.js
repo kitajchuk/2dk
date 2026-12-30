@@ -499,6 +499,11 @@ export default class GameBox {
                 this.hero.weaponProjectile = this.hero.getWeaponProjectile() ?? null;
             }
         }
+
+        // A stored health of 0 is not a living save.
+        if ( this.hero.health <= 0 ) {
+            this.hero.health = this.hero.getMaxHealth();
+        }
     }
 
 

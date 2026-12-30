@@ -255,6 +255,7 @@ export default class Player extends Controller {
             this.gamebox.hero.deathCounter--;
 
             if ( this.gamebox.hero.deathCounter === 0 ) {
+                this.gamebox.hero.health = this.gamebox.hero.getMaxHealth();
                 this.reset({ persist: true });
                 return;
             }
