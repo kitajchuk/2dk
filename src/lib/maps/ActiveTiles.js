@@ -210,10 +210,13 @@ export default class ActiveTiles {
 
 
     spliceTexture ( coords ) {
-        // Remove the tile from the texture map (direct mutation since we use a cloned data object)
+        // Copy the cell stack before popping so the cached map grid stays intact.
         // This greatly simplifies the logic for rendering the map after we've interacted with the tile
         // since on the next frame the texture will be updated to show the new tile state
-        this.map.data.textures[ this.data.layer ][ coords[ 1 ] ][ coords[ 0 ] ].pop();
+        const row = this.map.data.textures[ this.data.layer ][ coords[ 1 ] ];
+
+        row[ coords[ 0 ] ] = row[ coords[ 0 ] ].slice();
+        row[ coords[ 0 ] ].pop();
         this.map.markTexturesDirty();
     }
 

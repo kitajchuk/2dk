@@ -133,12 +133,30 @@ export default class Map {
     }
 
 
+    shareTextures ( textures ) {
+        const live = {};
+
+        for ( const id in textures ) {
+            const layer = textures[ id ];
+
+            live[ id ] = [];
+
+            for ( let y = 0; y < layer.length; y++ ) {
+                // Share cell stacks with the cache until a splice copies that cell
+                live[ id ][ y ] = layer[ y ].slice();
+            }
+        }
+
+        return live;
+    }
+
+
     initMap ( data ) {
-        // Textures are the live map field that ActiveTiles splice in place.
-        // Share the cached JSON for the rest of the map record.
+        // Share cached map JSON, including texture cell stacks.
+        // Live rows are copied so a splice can replace one cell without writing the cache.
         this.data = {
             ...data,
-            textures: structuredClone( data.textures ),
+            textures: this.shareTextures( data.textures ),
         };
         this.width = this.data.width;
         this.height = this.data.height;
