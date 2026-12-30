@@ -71,6 +71,15 @@ export default class Map {
         this._shiftHasCompanion = false;
         this._shiftHasLifted = false;
         this._colliderPool = [];
+        this._colliderBuckets = [];
+        this._tileGrid = [];
+        this._tileScanId = 0;
+        this._spatialRange = {
+            x0: 0,
+            y0: 0,
+            x1: -1,
+            y1: -1,
+        };
         this.initMap( data );
     }
 
@@ -130,6 +139,7 @@ export default class Map {
         this.allSprites = null;
         this.spawnpool = null;
         this.offgridTiles = null;
+        this.clearSpatialIndex();
     }
 
 
@@ -188,6 +198,7 @@ export default class Map {
         this.offgridTiles = [];
 
         this.ensureTileWindow();
+        this.resetSpatialIndex();
         this.markTexturesDirty();
         this._texX = null;
         this._texY = null;
@@ -331,7 +342,136 @@ export default class Map {
             collider.width = this.data.collider;
             collider.height = this.data.collider;
             this.colliders.push( collider );
+            this.bucketCollider( collider );
         }
+    }
+
+
+    clearSpatialIndex () {
+        for ( let y = this._colliderBuckets.length; y--; ) {
+            const row = this._colliderBuckets[ y ];
+
+            if ( !row ) {
+                continue;
+            }
+
+            for ( let x = row.length; x--; ) {
+                if ( row[ x ] ) {
+                    row[ x ].length = 0;
+                }
+            }
+        }
+
+        for ( let y = this._tileGrid.length; y--; ) {
+            const row = this._tileGrid[ y ];
+
+            if ( !row ) {
+                continue;
+            }
+
+            for ( let x = row.length; x--; ) {
+                if ( row[ x ] ) {
+                    row[ x ].length = 0;
+                }
+            }
+        }
+    }
+
+
+    resetSpatialIndex () {
+        this.clearSpatialIndex();
+
+        const rows = this.data.tileheight;
+        const cols = this.data.tilewidth;
+
+        this._colliderBuckets.length = Math.max( this._colliderBuckets.length, rows );
+        this._tileGrid.length = Math.max( this._tileGrid.length, rows );
+
+        for ( let y = 0; y < rows; y++ ) {
+            if ( !this._colliderBuckets[ y ] ) {
+                this._colliderBuckets[ y ] = [];
+            }
+
+            if ( !this._tileGrid[ y ] ) {
+                this._tileGrid[ y ] = [];
+            }
+
+            this._colliderBuckets[ y ].length = Math.max( this._colliderBuckets[ y ].length, cols );
+            this._tileGrid[ y ].length = Math.max( this._tileGrid[ y ].length, cols );
+
+            for ( let x = 0; x < cols; x++ ) {
+                if ( !this._colliderBuckets[ y ][ x ] ) {
+                    this._colliderBuckets[ y ][ x ] = [];
+                }
+
+                if ( !this._tileGrid[ y ][ x ] ) {
+                    this._tileGrid[ y ][ x ] = [];
+                }
+            }
+        }
+    }
+
+
+    bucketCollider ( collider ) {
+        const tilesize = this.data.tilesize;
+        const tx = Utils.limit( Math.floor( collider.x / tilesize ), 0, this.data.tilewidth - 1 );
+        const ty = Utils.limit( Math.floor( collider.y / tilesize ), 0, this.data.tileheight - 1 );
+
+        this._colliderBuckets[ ty ][ tx ].push( collider );
+    }
+
+
+    indexTilebox ( tilebox ) {
+        const tx = tilebox.coords[ 0 ];
+        const ty = tilebox.coords[ 1 ];
+        const cell = this._tileGrid[ ty ]?.[ tx ];
+
+        if ( cell && cell.indexOf( tilebox ) === -1 ) {
+            cell.push( tilebox );
+        }
+    }
+
+
+    unindexTilebox ( tilebox ) {
+        const tx = tilebox.coords[ 0 ];
+        const ty = tilebox.coords[ 1 ];
+        const cell = this._tileGrid[ ty ]?.[ tx ];
+
+        if ( !cell ) {
+            return;
+        }
+
+        const index = cell.indexOf( tilebox );
+
+        if ( index !== -1 ) {
+            cell.splice( index, 1 );
+        }
+    }
+
+
+    getSpatialRange ( box ) {
+        const tilesize = this.data.tilesize;
+        const range = this._spatialRange;
+
+        if (
+            box.x + box.width <= 0 ||
+            box.y + box.height <= 0 ||
+            box.x >= this.width ||
+            box.y >= this.height + this.data.tilesize
+        ) {
+            range.x0 = 0;
+            range.y0 = 0;
+            range.x1 = -1;
+            range.y1 = -1;
+            return range;
+        }
+
+        range.x0 = Utils.limit( Math.floor( box.x / tilesize ), 0, this.data.tilewidth - 1 );
+        range.y0 = Utils.limit( Math.floor( box.y / tilesize ), 0, this.data.tileheight - 1 );
+        range.x1 = Utils.limit( Math.floor( ( box.x + box.width - 1 ) / tilesize ), 0, this.data.tilewidth - 1 );
+        range.y1 = Utils.limit( Math.floor( ( box.y + box.height - 1 ) / tilesize ), 0, this.data.tileheight - 1 );
+
+        return range;
     }
 
 

@@ -21,6 +21,7 @@ export default class ActiveTiles {
         this.pushed = [
             // Array of TileBox objects
         ];
+        this._scanId = 0;
         this.previousElapsed = null;
 
         this.initialize();
@@ -170,7 +171,10 @@ export default class ActiveTiles {
             coords,
         };
 
-        this.pushed.push( new TileBox( data, this ) );
+        const tilebox = new TileBox( data, this );
+
+        this.pushed.push( tilebox );
+        this.map.indexTilebox( tilebox );
 
         if ( this.data.fx ) {
             this.addFX( data );
@@ -200,6 +204,7 @@ export default class ActiveTiles {
                 if ( this.pushed[ i ].offgrid ) {
                     this.map.removeOffgridTile( this.pushed[ i ] );
                 } else {
+                    this.map.unindexTilebox( this.pushed[ i ] );
                     this.spliceTexture( coords );
                 }
                 this.pushed.splice( i, 1 );
@@ -306,6 +311,7 @@ export class TileBox {
 
 
     goOffGrid () {
+        this.map.unindexTilebox( this );
         this.offgrid = true;
         this.activeTiles.spliceTexture( this.coords );
     }

@@ -548,9 +548,17 @@ export default class GameBox {
     getVisibleColliders ( colliders = [] ) {
         colliders.length = 0;
 
-        for ( let i = this.map.colliders.length; i--; ) {
-            if ( Utils.overlaps( this.renderBox, this.map.colliders[ i ] ) ) {
-                colliders.push( this.map.colliders[ i ] );
+        const range = this.map.getSpatialRange( this.renderBox );
+
+        for ( let y = range.y0; y <= range.y1; y++ ) {
+            for ( let x = range.x0; x <= range.x1; x++ ) {
+                const bucket = this.map._colliderBuckets[ y ][ x ];
+
+                for ( let i = bucket.length; i--; ) {
+                    if ( Utils.overlaps( this.renderBox, bucket[ i ] ) ) {
+                        colliders.push( bucket[ i ] );
+                    }
+                }
             }
         }
 
@@ -600,12 +608,40 @@ export default class GameBox {
     getVisibleActiveTiles ( activeTiles = [] ) {
         activeTiles.length = 0;
 
-        for ( let i = this.map.activeTiles.length; i--; ) {
-            for ( let j = this.map.activeTiles[ i ].pushed.length; j--; ) {
-                if ( Utils.overlaps( this.renderBox, this.map.activeTiles[ i ].pushed[ j ] ) ) {
-                    activeTiles.push( this.map.activeTiles[ i ] );
-                    break;
+        const range = this.map.getSpatialRange( this.renderBox );
+        const stamp = ++this.map._tileScanId;
+
+        for ( let y = range.y0; y <= range.y1; y++ ) {
+            for ( let x = range.x0; x <= range.x1; x++ ) {
+                const cell = this.map._tileGrid[ y ][ x ];
+
+                for ( let i = cell.length; i--; ) {
+                    const tilebox = cell[ i ];
+                    const instance = tilebox.activeTiles;
+
+                    if ( instance._scanId === stamp ) {
+                        continue;
+                    }
+
+                    if ( Utils.overlaps( this.renderBox, tilebox ) ) {
+                        instance._scanId = stamp;
+                        activeTiles.push( instance );
+                    }
                 }
+            }
+        }
+
+        for ( let i = this.map.offgridTiles.length; i--; ) {
+            const tilebox = this.map.offgridTiles[ i ];
+            const instance = tilebox.activeTiles;
+
+            if ( instance._scanId === stamp ) {
+                continue;
+            }
+
+            if ( Utils.overlaps( this.renderBox, tilebox ) ) {
+                instance._scanId = stamp;
+                activeTiles.push( instance );
             }
         }
 
@@ -969,106 +1005,122 @@ export default class GameBox {
         tiles.passive.length = 0;
         tiles._matchCount = 0;
 
-        for ( let i = this.collision.activeTiles.length; i--; ) {
-            const instance = this.collision.activeTiles[ i ];
-            // Ad-hoc "sprite" object with { x, y, width, height }
-            // This is a more complicated check than standard collision using this.getNormalizedLookbox()
-            // See Hero.handleAttackFrame() for an example where we pass the weaponBox directly...
-            // See Map.updateOffgridTiles() for an example where we pass the tilebox directly...
-            const isFootTile = footTiles.indexOf( instance.data.group ) !== -1;
-            const lookbox = isInstance ? isFootTile ? footbox : hitbox : sprite;
+        const range = this.map.getSpatialRange( perception );
 
-            for ( let j = instance.pushed.length; j--; ) {
-                const tilebox = instance.pushed[ j ];
+        for ( let y = range.y0; y <= range.y1; y++ ) {
+            for ( let x = range.x0; x <= range.x1; x++ ) {
+                const cell = this.map._tileGrid[ y ][ x ];
 
-                // Avoid self collision for things like pushed ActiveTiles tilebox (which has coords)...
-                if ( lookbox === tilebox ) {
-                    continue;
-                }
-
-                if ( !Utils.overlaps( perception, tilebox ) ) {
-                    continue;
-                }
-
-                // Things like ActiveTiles TileBox needs to use poi for the check to avoid moving 1px into a collision
-                let checkbox = lookbox;
-
-                if ( !( isInstance || !lookbox.offgrid ) ) {
-                    this._tileCheckboxScratch.x = poi.x;
-                    this._tileCheckboxScratch.y = poi.y;
-                    this._tileCheckboxScratch.width = lookbox.width;
-                    this._tileCheckboxScratch.height = lookbox.height;
-                    checkbox = this._tileCheckboxScratch;
-                }
-
-                const collides = Utils.collide( tilebox, checkbox, 0, this._collideScratch );
-
-                if ( !collides ) {
-                    continue;
-                }
-
-                const action = !!( instance.data.actions && instance.data.actions.some( ( action ) => {
-                    return actionVerbs.indexOf( action.verb ) !== -1;
-                }));
-                const attack = !!( instance.data.actions && instance.canAttack() );
-                const camera = !!( instance.data.friction || instance.data.mask );
-                const switch_ = !!( instance.data.actions && instance.canInteract( Config.verbs.SWITCH ) );
-                const stoppable = !!( instance.data.actions && instance.data.actions.some( ( action ) => {
-                    return stopVerbs.indexOf( action.verb ) !== -1;
-                }));
-                const pushable = !!( instance.data.actions && instance.canInteract( Config.verbs.PUSH ) );
-                // We support one verb plus an additional attack verb for tiles so we're making a rule that
-                // if the tile is pushable and attackable then it is ALSO liftable...
-                const liftable = !!( instance.data.actions && instance.canInteract( Config.verbs.LIFT ) ) || ( pushable && attack );
-
-                // The amount is the percentage of the lookbox that is colliding with the tilebox
-                const amount = Utils.getCollisionAmount( collides, lookbox );
-                let match = tiles._matchPool[ tiles._matchCount ];
-
-                if ( !match ) {
-                    match = this.createTileMatchScratch();
-                    tiles._matchPool[ tiles._matchCount ] = match;
-                }
-
-                match.action = action;
-                match.attack = attack;
-                match.camera = camera;
-                match.amount = amount;
-                match.tilebox = tilebox;
-                match.collides.x = collides.x;
-                match.collides.y = collides.y;
-                match.collides.width = collides.width;
-                match.collides.height = collides.height;
-                match.instance = instance;
-                match.coord = tilebox.coords;
-                match.group = instance.data.group;
-                match.jump = !!( instance.data.actions && instance.canInteract( Config.verbs.JUMP ) );
-                match.fall = !!( instance.data.actions && instance.canInteract( Config.verbs.FALL ) );
-                match.swim = !!( instance.data.actions && instance.canInteract( Config.verbs.SWIM ) );
-                match.push = pushable;
-                match.lift = liftable;
-                match.switch = switch_;
-                match.stop = stoppable || ( switch_ && attack );
-                tiles._matchCount++;
-
-                if ( action ) {
-                    ret = true;
-                    tiles.action.push( match );
-                }
-
-                if ( attack ) {
-                    ret = true;
-                    tiles.attack.push( match );
-                }
-
-                if ( ( !action && !attack ) || ( attack && camera ) ) {
-                    ret = true;
-                    tiles.passive.push( match );
+                for ( let i = cell.length; i--; ) {
+                    if ( this.matchActiveTile( poi, sprite, tiles, cell[ i ], isInstance, footbox, hitbox, perception ) ) {
+                        ret = true;
+                    }
                 }
             }
         }
 
+        for ( let i = this.map.offgridTiles.length; i--; ) {
+            if ( this.matchActiveTile( poi, sprite, tiles, this.map.offgridTiles[ i ], isInstance, footbox, hitbox, perception ) ) {
+                ret = true;
+            }
+        }
+
         return ret ? tiles : false;
+    }
+
+
+    matchActiveTile ( poi, sprite, tiles, tilebox, isInstance, footbox, hitbox, perception ) {
+        const instance = tilebox.activeTiles;
+        // Ad-hoc "sprite" object with { x, y, width, height }
+        // This is a more complicated check than standard collision using this.getNormalizedLookbox()
+        // See Hero.handleAttackFrame() for an example where we pass the weaponBox directly...
+        // See Map.updateOffgridTiles() for an example where we pass the tilebox directly...
+        const isFootTile = footTiles.indexOf( instance.data.group ) !== -1;
+        const lookbox = isInstance ? isFootTile ? footbox : hitbox : sprite;
+
+        // Avoid self collision for things like pushed ActiveTiles tilebox (which has coords)...
+        if ( lookbox === tilebox ) {
+            return false;
+        }
+
+        if ( !Utils.overlaps( perception, tilebox ) ) {
+            return false;
+        }
+
+        // Things like ActiveTiles TileBox needs to use poi for the check to avoid moving 1px into a collision
+        let checkbox = lookbox;
+
+        if ( !( isInstance || !lookbox.offgrid ) ) {
+            this._tileCheckboxScratch.x = poi.x;
+            this._tileCheckboxScratch.y = poi.y;
+            this._tileCheckboxScratch.width = lookbox.width;
+            this._tileCheckboxScratch.height = lookbox.height;
+            checkbox = this._tileCheckboxScratch;
+        }
+
+        const collides = Utils.collide( tilebox, checkbox, 0, this._collideScratch );
+
+        if ( !collides ) {
+            return false;
+        }
+
+        const action = !!( instance.data.actions && instance.data.actions.some( ( action ) => {
+            return actionVerbs.indexOf( action.verb ) !== -1;
+        }));
+        const attack = !!( instance.data.actions && instance.canAttack() );
+        const camera = !!( instance.data.friction || instance.data.mask );
+        const switch_ = !!( instance.data.actions && instance.canInteract( Config.verbs.SWITCH ) );
+        const stoppable = !!( instance.data.actions && instance.data.actions.some( ( action ) => {
+            return stopVerbs.indexOf( action.verb ) !== -1;
+        }));
+        const pushable = !!( instance.data.actions && instance.canInteract( Config.verbs.PUSH ) );
+        // We support one verb plus an additional attack verb for tiles so we're making a rule that
+        // if the tile is pushable and attackable then it is ALSO liftable...
+        const liftable = !!( instance.data.actions && instance.canInteract( Config.verbs.LIFT ) ) || ( pushable && attack );
+
+        // The amount is the percentage of the lookbox that is colliding with the tilebox
+        const amount = Utils.getCollisionAmount( collides, lookbox );
+        let match = tiles._matchPool[ tiles._matchCount ];
+
+        if ( !match ) {
+            match = this.createTileMatchScratch();
+            tiles._matchPool[ tiles._matchCount ] = match;
+        }
+
+        match.action = action;
+        match.attack = attack;
+        match.camera = camera;
+        match.amount = amount;
+        match.tilebox = tilebox;
+        match.collides.x = collides.x;
+        match.collides.y = collides.y;
+        match.collides.width = collides.width;
+        match.collides.height = collides.height;
+        match.instance = instance;
+        match.coord = tilebox.coords;
+        match.group = instance.data.group;
+        match.jump = !!( instance.data.actions && instance.canInteract( Config.verbs.JUMP ) );
+        match.fall = !!( instance.data.actions && instance.canInteract( Config.verbs.FALL ) );
+        match.swim = !!( instance.data.actions && instance.canInteract( Config.verbs.SWIM ) );
+        match.push = pushable;
+        match.lift = liftable;
+        match.switch = switch_;
+        match.stop = stoppable || ( switch_ && attack );
+        tiles._matchCount++;
+
+        if ( action ) {
+            tiles.action.push( match );
+        }
+
+        if ( attack ) {
+            tiles.attack.push( match );
+        }
+
+        if ( ( !action && !attack ) || ( attack && camera ) ) {
+            tiles.passive.push( match );
+        }
+
+        return true;
     }
 
 
