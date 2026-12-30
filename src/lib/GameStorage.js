@@ -73,7 +73,7 @@ export default class GameStorage {
     }
 
 
-    persist ( gamebox ) {
+    persist ( gamebox, write = true ) {
         this.set( "map", `maps/${gamebox.map.data.id}.json` );
         this.set( "quests", gamebox.gamequest.completed );
         
@@ -95,6 +95,8 @@ export default class GameStorage {
             this.set( prop, gamebox.player[ prop ] );
         }
 
-        this.save();
+        if ( write ) {
+            this.save();
+        }
     }
 }

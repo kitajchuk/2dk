@@ -1088,7 +1088,7 @@ export default class GameBox {
 /*******************************************************************************
 * Map Switching
 *******************************************************************************/
-    initMap () {
+    initMap ( persistWrite = true ) {
         this.map.initSprites();
         this.map.initTiles();
         this.update();
@@ -1106,9 +1106,9 @@ export default class GameBox {
             });
         }
 
-        // Persist the game state on initialization and after map change
-        // The game loop isn't running when we do this synchronous write to localStorage
-        this.player.gamestorage.persist( this );
+        // Persist the game state on initialization and after map change.
+        // Map changes keep the in-memory save current here and write localStorage after fade-in.
+        this.player.gamestorage.persist( this, persistWrite );
     }
 
 
@@ -1126,13 +1126,18 @@ export default class GameBox {
         // Initialize the new Map
         // Applies new hero offset!
         // Plays the new map's music
-        this.initMap();
+        this.initMap( false );
+
+        // Build the camera tile window before the first playable frame
+        this.map.getRenderbox();
 
         // Resume game blit cycle...
         this.player.resume();
 
-        // Fade in...
-        this.player.fadeIn();
+        // Fade in, then write the deferred map-change save
+        this.player.fadeIn().then( () => {
+            this.player.gamestorage.save();
+        });
     }
 
 

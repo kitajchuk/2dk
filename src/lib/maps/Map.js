@@ -70,6 +70,7 @@ export default class Map {
         this._shiftLiftedY = null;
         this._shiftHasCompanion = false;
         this._shiftHasLifted = false;
+        this._colliderPool = [];
         this.initMap( data );
     }
 
@@ -125,7 +126,7 @@ export default class Map {
 
         this.image = null;
         this.events = null;
-        this.colliders = null;
+        this.colliders.length = 0;
         this.allSprites = null;
         this.spawnpool = null;
         this.offgridTiles = null;
@@ -133,7 +134,12 @@ export default class Map {
 
 
     initMap ( data ) {
-        this.data = structuredClone( data );
+        // Textures are the live map field that ActiveTiles splice in place.
+        // Share the cached JSON for the rest of the map record.
+        this.data = {
+            ...data,
+            textures: structuredClone( data.textures ),
+        };
         this.width = this.data.width;
         this.height = this.data.height;
         this.image = Loader.cash( this.data.image );
@@ -149,7 +155,8 @@ export default class Map {
         this.doors = [];
         this.enemies = [];
         this.events = [];
-        this.colliders = [];
+        this.colliders = this.colliders || [];
+        this.colliders.length = 0;
 
         // From live game state
         this.items = [];
@@ -289,12 +296,23 @@ export default class Map {
 
         // Colliders
         for ( let i = this.data.collision.length; i--; ) {
-            this.colliders.push({
-                x: this.data.collision[ i ][ 0 ] * this.data.collider,
-                y: this.data.collision[ i ][ 1 ] * this.data.collider,
-                width: this.data.collider,
-                height: this.data.collider,
-            });
+            let collider = this._colliderPool[ i ];
+
+            if ( !collider ) {
+                collider = {
+                    x: 0,
+                    y: 0,
+                    width: this.data.collider,
+                    height: this.data.collider,
+                };
+                this._colliderPool[ i ] = collider;
+            }
+
+            collider.x = this.data.collision[ i ][ 0 ] * this.data.collider;
+            collider.y = this.data.collision[ i ][ 1 ] * this.data.collider;
+            collider.width = this.data.collider;
+            collider.height = this.data.collider;
+            this.colliders.push( collider );
         }
     }
 
