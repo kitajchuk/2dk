@@ -575,11 +575,11 @@ export default class Map {
         // Draw offgrid tiles
         this.renderOffgridTiles();
 
-        // Draw all sprites
-        this.renderAllSprites();
-
         // Draw foreground textures
         this.gamebox.renderQueue.add( this.draw.foreground );
+
+        // Draw all sprites
+        this.renderAllSprites();
     }
 
 
