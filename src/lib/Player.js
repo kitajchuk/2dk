@@ -659,6 +659,7 @@ export class PlayerMenu {
 
             if ( reset ) {
                 this.player.gamestorage.reset();
+                this.player.playtime = 0;
                 this.player.reset();
                 return;
             }
