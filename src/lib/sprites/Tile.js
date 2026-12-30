@@ -109,7 +109,7 @@ export class LiftedTile extends Sprite {
             return;
         }
 
-        this.position = this.getNextPoi();
+        this.applyPoi( this.getNextPoi() );
     }
 
 

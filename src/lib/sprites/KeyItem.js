@@ -48,7 +48,7 @@ export default class KeyItem extends Sprite {
             }
         }
 
-        this.position = this.getNextPoi();
+        this.applyPoi( this.getNextPoi() );
     }
 
 
@@ -108,7 +108,7 @@ export class KeyItemDrop extends Sprite {
             this.bounce--;
         }
 
-        this.position = this.getNextPoi();
+        this.applyPoi( this.getNextPoi() );
     }
 
 

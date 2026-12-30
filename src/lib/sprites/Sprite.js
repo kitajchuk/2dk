@@ -92,6 +92,16 @@ export default class Sprite {
             width: this.width,
             height: this.height,
         };
+        this._nextPoiScratch = {
+            x: this.position.x,
+            y: this.position.y,
+            z: this.position.z,
+        };
+        this._elevationResultScratch = {
+            isElevationEvent: false,
+            isElevationCollider: false,
+            wasElevationEvent: false,
+        };
         this.perceptionBox = {
             tileBox: {
                 x: 0,
@@ -454,7 +464,8 @@ export default class Sprite {
     }
 
 
-    handleElevation ( poi, collision, { disableAccessCheck = false } = {} ) {
+    handleElevation ( poi, collision, elevationOpts ) {
+        const disableAccessCheck = !!( elevationOpts && elevationOpts.disableAccessCheck );
         let wasElevationEvent = false;
         const isElevationEvent = collision.event && collision.event.isElevation;
 
@@ -481,7 +492,11 @@ export default class Sprite {
             Utils.overlaps( collision.map, collision.event.eventbox )
         );
 
-        return { isElevationEvent, isElevationCollider, wasElevationEvent };
+        this._elevationResultScratch.isElevationEvent = isElevationEvent;
+        this._elevationResultScratch.isElevationCollider = isElevationCollider;
+        this._elevationResultScratch.wasElevationEvent = wasElevationEvent;
+
+        return this._elevationResultScratch;
     }
 
 
@@ -501,8 +516,18 @@ export default class Sprite {
     }
 
 
+    applyPoi ( poi ) {
+        this.position.x = poi.x;
+        this.position.y = poi.y;
+
+        if ( poi.z !== undefined ) {
+            this.position.z = poi.z;
+        }
+    }
+
+
     applyPosition () {
-        this.position = this.getNextPoi();
+        this.applyPoi( this.getNextPoi() );
     }
 
 
@@ -640,28 +665,28 @@ export default class Sprite {
 
 
     getNextPoi () {
-        return {
-            x: this.getNextX(),
-            y: this.getNextY(),
-            z: this.getNextZ(),
-        }
+        this._nextPoiScratch.x = this.getNextX();
+        this._nextPoiScratch.y = this.getNextY();
+        this._nextPoiScratch.z = this.getNextZ();
+
+        return this._nextPoiScratch;
     }
 
 
     getNextPoiByAngle ( angle ) {
-        return {
-            x: this.position.x + ( Math.cos( angle ) * ( this.physics.maxv * 1.5 ) ),
-            y: this.position.y + ( Math.sin( angle ) * ( this.physics.maxv * 1.5 ) ),
-            z: this.position.z,
-        };
+        this._nextPoiScratch.x = this.position.x + ( Math.cos( angle ) * ( this.physics.maxv * 1.5 ) );
+        this._nextPoiScratch.y = this.position.y + ( Math.sin( angle ) * ( this.physics.maxv * 1.5 ) );
+        this._nextPoiScratch.z = this.position.z;
+
+        return this._nextPoiScratch;
     }
 
 
-    getNextPoiByDir ( dir, { ahead = false } = {} ) {
+    getNextPoiByDir ( dir, aheadOpts ) {
         let x = this.position.x;
         let y = this.position.y;
 
-        const lookAhead = ahead ? this.physics.controlmaxv : 0;
+        const lookAhead = aheadOpts && aheadOpts.ahead ? this.physics.controlmaxv : 0;
 
         switch ( dir ) {
             case "left":
@@ -678,11 +703,11 @@ export default class Sprite {
                 break;
         }
 
-        return {
-            x,
-            y,
-            z: this.position.z,
-        };
+        this._nextPoiScratch.x = x;
+        this._nextPoiScratch.y = y;
+        this._nextPoiScratch.z = this.position.z;
+
+        return this._nextPoiScratch;
     }
 
 

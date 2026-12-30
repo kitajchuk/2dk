@@ -54,7 +54,7 @@ export default class ItemDrop extends Sprite {
             this.bounce--;
         }
 
-        this.position = this.getNextPoi();
+        this.applyPoi( this.getNextPoi() );
     }
 
 

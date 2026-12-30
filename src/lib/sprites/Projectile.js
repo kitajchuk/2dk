@@ -179,6 +179,6 @@ export default class Projectile extends Sprite {
             return;
         }
 
-        this.position = poi;
+        this.applyPoi( poi );
     }
 }

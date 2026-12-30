@@ -154,7 +154,7 @@ export default class Door extends QuestSprite {
             return;
         }
 
-        this.position = this.getNextPoi();
+        this.applyPoi( this.getNextPoi() );
     }
 
 

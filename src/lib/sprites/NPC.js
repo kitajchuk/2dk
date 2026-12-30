@@ -133,7 +133,7 @@ export default class NPC extends QuestSprite {
             return;
         }
 
-        this.position = poi;
+        this.applyPoi( poi );
 
         if ( this.position.x === this.pushed.poi.x && this.position.y === this.pushed.poi.y ) {
             this.pushed = null;
@@ -257,7 +257,7 @@ export default class NPC extends QuestSprite {
             return;
         }
 
-        this.position = poi;
+        this.applyPoi( poi );
     }
 
 

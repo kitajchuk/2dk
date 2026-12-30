@@ -30,6 +30,12 @@ export default class MapEvent {
         );
         this.isElevation = this.data.type === Config.events.ELEVATION;
         this.isHorizontal = this.eventbox.width > this.eventbox.height;
+        this._collideScratch = {
+            x: 0,
+            y: 0,
+            width: 0,
+            height: 0,
+        };
 
         if ( this.isElevation ) {
             this.extendElevationEventbox();
@@ -44,7 +50,7 @@ export default class MapEvent {
 
     checkCollision ( poi, sprite, isDir ) {
         const hitbox = this.isEdgeTile ? sprite.getFullbox( poi ) : sprite.getHitbox( poi );
-        const collides = Utils.collide( this.eventbox, hitbox );
+        const collides = Utils.collide( this.eventbox, hitbox, 0, this._collideScratch );
 
         if ( !collides ) {
             return false;

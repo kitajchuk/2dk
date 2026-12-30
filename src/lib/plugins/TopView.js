@@ -89,7 +89,7 @@ class TopView extends GameBox {
             this.handleHeroOpenTile( poi, this.hero.dir, openTile );
 
         } else if ( grabTile && !this.interact.tile ) {
-            this.interact.tile = grabTile;
+            this.interact.tile = this.storeGrabTile( grabTile );
             this.hero.cycle( Config.verbs.GRAB, this.hero.dir );
 
         } else {

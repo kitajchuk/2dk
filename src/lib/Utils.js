@@ -71,18 +71,20 @@ const Utils = {
     },
 
 
-    collide ( box1, box2, tolerance = 0 ) {
+    collide ( box1, box2, tolerance = 0, out = null ) {
         if ( this.overlaps( box1, box2, tolerance ) ) {
-            return {
-                // box1.x1 snapped to ZERO
-                x: Math.max( 0, ( box1.x - box2.x ) ),
-                // box1.y1 snapped to ZERO
-                y: Math.max( 0, ( box1.y - box2.y ) ),
-                // box1.x2 snapped to BOX2.WIDTH
-                width: ( Math.min( box2.width, ( ( box1.x - box2.x ) + box1.width ) ) ) - ( Math.max( 0, ( box1.x - box2.x ) ) ),
-                // box1.y2 snapped to BOX2.HEIGHT
-                height: ( Math.min( box2.height, ( ( box1.y - box2.y ) + box1.height ) ) ) - ( Math.max( 0, ( box1.y - box2.y ) ) ),
-            };
+            const collides = out || {};
+
+            // box1.x1 snapped to ZERO
+            collides.x = Math.max( 0, ( box1.x - box2.x ) );
+            // box1.y1 snapped to ZERO
+            collides.y = Math.max( 0, ( box1.y - box2.y ) );
+            // box1.x2 snapped to BOX2.WIDTH
+            collides.width = ( Math.min( box2.width, ( ( box1.x - box2.x ) + box1.width ) ) ) - ( Math.max( 0, ( box1.x - box2.x ) ) );
+            // box1.y2 snapped to BOX2.HEIGHT
+            collides.height = ( Math.min( box2.height, ( ( box1.y - box2.y ) + box1.height ) ) ) - ( Math.max( 0, ( box1.y - box2.y ) ) );
+
+            return collides;
         }
 
         return false;
@@ -189,17 +191,19 @@ const Utils = {
 
 
     getPushedCollision ( gamebox, poi, sprite ) {
-        const collision = {
-            map: gamebox.checkMap( poi, sprite ),
-            npc: gamebox.checkNPC( poi, sprite ),
-            enemy: gamebox.checkEnemy( poi, sprite ),
-            tiles: gamebox.checkTiles( poi, sprite ),
-            doors: gamebox.checkDoor( poi, sprite ),
-            camera: gamebox.checkCamera( poi, sprite ),
-            empty: gamebox.checkEmpty( poi, sprite ),
-        };
+        const collision = gamebox._pushedCollisionScratch;
+        const result = gamebox._pushedResultScratch;
 
-        const isCollision = (
+        collision.map = gamebox.checkMap( poi, sprite );
+        collision.npc = gamebox.checkNPC( poi, sprite );
+        collision.enemy = gamebox.checkEnemy( poi, sprite );
+        collision.tiles = gamebox.checkTiles( poi, sprite );
+        collision.doors = gamebox.checkDoor( poi, sprite );
+        collision.camera = gamebox.checkCamera( poi, sprite );
+        collision.empty = gamebox.checkEmpty( poi, sprite );
+
+        result.collision = collision;
+        result.isCollision = (
             collision.map ||
             collision.npc ||
             collision.enemy ||
@@ -208,7 +212,7 @@ const Utils = {
             this.canTileStop( collision )
         );
 
-        return { collision, isCollision };
+        return result;
     },
 
 

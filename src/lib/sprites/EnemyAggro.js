@@ -13,6 +13,19 @@ export default class EnemyAggro extends Enemy {
         this.lastAggroTime = null;
         this.aggroSpeed = this.physics.maxv * 2;
         this.backoffPosition = null;
+        this._aggroCollisionScratch = {
+            map: false,
+            npc: false,
+            enemy: false,
+            tiles: false,
+            doors: false,
+            empty: false,
+            hero: false,
+        };
+        this._aggroResultScratch = {
+            collision: this._aggroCollisionScratch,
+            isCollision: false,
+        };
     }
 
 
@@ -129,7 +142,7 @@ export default class EnemyAggro extends Enemy {
                 return;
             }
 
-            this.position = poi;
+            this.applyPoi( poi );
 
             if (
                 Math.abs( this.center.x - this.backoffPosition.x ) < 1 &&
@@ -168,23 +181,25 @@ export default class EnemyAggro extends Enemy {
             return;
         }
 
-        this.position = poi;
+        this.applyPoi( poi );
     }
 
 
     getCollision ( poi ) {
-        const collision = {
-            map: this.gamebox.checkMap( poi, this ),
-            npc: this.gamebox.checkNPC( poi, this ),
-            enemy: this.gamebox.checkEnemy( poi, this ),
-            tiles: this.gamebox.checkTiles( poi, this ),
-            doors: this.gamebox.checkDoor( poi, this ),
-            empty: this.gamebox.checkEmpty( poi, this ),
-            // Handle collision on current position so we can HIT the hero
-            hero: this.gamebox.checkHero( this.position, this ),
-        };
+        const collision = this._aggroCollisionScratch;
+        const result = this._aggroResultScratch;
 
-        const isCollision = (
+        collision.map = this.gamebox.checkMap( poi, this );
+        collision.npc = this.gamebox.checkNPC( poi, this );
+        collision.enemy = this.gamebox.checkEnemy( poi, this );
+        collision.tiles = this.gamebox.checkTiles( poi, this );
+        collision.doors = this.gamebox.checkDoor( poi, this );
+        collision.empty = this.gamebox.checkEmpty( poi, this );
+        // Handle collision on current position so we can HIT the hero
+        collision.hero = this.gamebox.checkHero( this.position, this );
+
+        result.collision = collision;
+        result.isCollision = (
             collision.map ||
             collision.npc ||
             collision.enemy ||
@@ -192,6 +207,6 @@ export default class EnemyAggro extends Enemy {
             this.canTileStop( collision )
         );
 
-        return { collision, isCollision };
+        return result;
     }
 }

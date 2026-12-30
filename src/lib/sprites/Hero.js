@@ -42,7 +42,25 @@ export default class Hero extends Sprite {
         this.projectileControlLocked = false;
         this.weaponProjectile = null;
         this.mode = Config.hero.modes.WEAPON;
-        this.interact = {};
+        this.interact = {
+            poi: {
+                x: 0,
+                y: 0,
+                z: 0,
+            },
+            collision: {
+                npc: false,
+                door: false,
+                tiles: false,
+                event: false,
+            },
+            tiles: this.gamebox.createTileCollisionScratch(),
+        };
+        this._attackCollisionScratch = {
+            enemy: false,
+            item: false,
+            tiles: false,
+        };
         this.parkour = null;
         this.falling = null;
         this.lifting = null;
@@ -616,13 +634,18 @@ export default class Hero extends Sprite {
 
 
     blitPassiveInteraction () {
-        const poi = this.getNextPoiByDir( this.dir, { ahead: true } );
-        const collision = {
-            npc: this.gamebox.checkNPC( poi, this ),
-            door: this.gamebox.checkDoor( poi, this ),
-            tiles: this.gamebox.checkTiles( poi, this ),
-            event: this.gamebox.checkEvents( poi, this ),
-        };
+        const nextPoi = this.getNextPoiByDir( this.dir, { ahead: true } );
+        const poi = this.interact.poi;
+        const collision = this.interact.collision;
+
+        poi.x = nextPoi.x;
+        poi.y = nextPoi.y;
+        poi.z = nextPoi.z;
+
+        collision.npc = this.gamebox.checkNPC( poi, this );
+        collision.door = this.gamebox.checkDoor( poi, this );
+        collision.tiles = this.gamebox.checkTiles( poi, this, this.interact.tiles );
+        collision.event = this.gamebox.checkEvents( poi, this );
         const grabTile = this.canGrabTile( collision );
         const openTile = this.canOpenTile( collision );
         const keyQuest = openTile && openTile.instance.getQuest( Config.verbs.OPEN )?.checkItem === "key";
@@ -635,8 +658,6 @@ export default class Hero extends Sprite {
         const isDialogue = this.gamebox.dialogue.active || isDoorRead || isNPCRead || isEventTalk;
 
         // Store anything we can reuse in the gamebox pressA function since this blit runs before the controls blit on each frame
-        this.interact.poi = poi;
-        this.interact.collision = collision;
         this.interact.grabTile = grabTile;
         this.interact.openTile = openTile;
         this.interact.notLifting = notLifting;
@@ -875,11 +896,11 @@ export default class Hero extends Sprite {
     // Needs to be called for every frame of attack animation
     handleAttackFrame () {
         const weaponBox = this.getWeaponbox();
-        const collision = {
-            enemy: this.gamebox.checkEnemy( this.position, weaponBox ),
-            item: this.gamebox.checkItems( this.position, weaponBox ),
-            tiles: this.gamebox.checkTiles( this.position, weaponBox ),
-        };
+        const collision = this._attackCollisionScratch;
+
+        collision.enemy = this.gamebox.checkEnemy( this.position, weaponBox );
+        collision.item = this.gamebox.checkItems( this.position, weaponBox );
+        collision.tiles = this.gamebox.checkTiles( this.position, weaponBox );
 
         if ( collision.item ) {
             this.gamebox.handleHeroItem( this.position, this.dir, collision.item );
@@ -1052,7 +1073,7 @@ export default class Hero extends Sprite {
             poi.y = destination.y;
         }
 
-        this.position = poi;
+        this.applyPoi( poi );
     }
 
 
@@ -1112,7 +1133,7 @@ export default class Hero extends Sprite {
                 break;
         }
 
-        this.position = poi;
+        this.applyPoi( poi );
     }
 
 
@@ -1689,7 +1710,7 @@ export class HeroProjectile extends Projectile {
             return;
         }
 
-        this.position = poi;
+        this.applyPoi( poi );
     }
 }
 
