@@ -112,6 +112,12 @@ export default class GameBox {
             isCollision: false,
         };
         this._grabTileScratch = this.createTileMatchScratch();
+        this._perceptionScratch = {
+            x: 0,
+            y: 0,
+            width: 0,
+            height: 0,
+        };
         this.renderBox = {
             x: 0,
             y: 0,
@@ -728,6 +734,22 @@ export default class GameBox {
     }
 
 
+    // Pixel window around the speculative lookbox. One tile of padding matches
+    // the existing perception tileBox and covers next-frame movement.
+    getCheckPerception ( poi, sprite ) {
+        const lookbox = this.getNormalizedLookbox( poi, sprite );
+        const pad = this.map.data.tilesize;
+        const perception = this._perceptionScratch;
+
+        perception.x = lookbox.x - pad;
+        perception.y = lookbox.y - pad;
+        perception.width = lookbox.width + ( pad * 2 );
+        perception.height = lookbox.height + ( pad * 2 );
+
+        return perception;
+    }
+
+
     checkHero ( poi, sprite ) {
         if ( sprite.layer !== this.hero.layer ) {
             return false;
@@ -765,8 +787,13 @@ export default class GameBox {
 
     checkMap ( poi, sprite ) {
         const lookbox = this.getNormalizedLookbox( poi, sprite );
+        const perception = this.getCheckPerception( poi, sprite );
 
         for ( let i = this.collision.colliders.length; i--; ) {
+            if ( !Utils.overlaps( perception, this.collision.colliders[ i ] ) ) {
+                continue;
+            }
+
             if ( Utils.overlaps( lookbox, this.collision.colliders[ i ] ) ) {
                 return this.collision.colliders[ i ];
             }
@@ -777,7 +804,13 @@ export default class GameBox {
 
 
     checkEvents ( poi, sprite, { dirCheck = true } = {} ) {
+        const perception = this.getCheckPerception( poi, sprite );
+
         for ( let i = this.collision.events.length; i--; ) {
+            if ( !Utils.overlaps( perception, this.collision.events[ i ].eventbox ) ) {
+                continue;
+            }
+
             // An event without a "dir" can be triggered from any direction
             const dir = this.collision.events[ i ].data.dir;
             const isDir = dir && dirCheck ? ( sprite.dir === dir ) : true;
@@ -802,7 +835,13 @@ export default class GameBox {
 
     // NPCs just need to avoid event boxes entirely...
     checkEventsNPC ( poi, sprite ) {
+        const perception = this.getCheckPerception( poi, sprite );
+
         for ( let i = this.collision.events.length; i--; ) {
+            if ( !Utils.overlaps( perception, this.collision.events[ i ].eventbox ) ) {
+                continue;
+            }
+
             const collides = Utils.overlaps( sprite.getHitbox( poi ), this.collision.events[ i ].eventbox );
 
             if ( collides ) {
@@ -820,8 +859,13 @@ export default class GameBox {
     checkNPC ( poi, sprite, type = "npcs" ) {
         const npcs = this.collision[ type ]
         const lookbox = this.getNormalizedLookbox( poi, sprite );
+        const perception = this.getCheckPerception( poi, sprite );
 
         for ( let i = npcs.length; i--; ) {
+            if ( !Utils.overlaps( perception, npcs[ i ].hitbox ) ) {
+                continue;
+            }
+
             if (
                 // Non-enemy floating NPCs don't collide with the hero
                 ( npcs[ i ].data.ai === Config.npc.ai.FLOAT && type !== "enemies" ) ||
@@ -858,8 +902,13 @@ export default class GameBox {
 
     checkItems ( poi, sprite ) {
         const lookbox = this.getNormalizedLookbox( poi, sprite );
+        const perception = this.getCheckPerception( poi, sprite );
 
         for ( let i = this.collision.items.length; i--; ) {
+            if ( !Utils.overlaps( perception, this.collision.items[ i ].hitbox ) ) {
+                continue;
+            }
+
             if ( Utils.overlaps( lookbox, this.collision.items[ i ].hitbox ) ) {
                 return this.collision.items[ i ];
             }
@@ -911,6 +960,7 @@ export default class GameBox {
         const isInstance = !!( sprite.hitbox && sprite.footbox );
         const footbox = isInstance ? sprite.getFootbox( poi ) : sprite;
         const hitbox = isInstance ? sprite.getHitbox( poi ) : sprite;
+        const perception = this.getCheckPerception( poi, sprite );
         
         let ret = false;
 
@@ -933,6 +983,10 @@ export default class GameBox {
 
                 // Avoid self collision for things like pushed ActiveTiles tilebox (which has coords)...
                 if ( lookbox === tilebox ) {
+                    continue;
+                }
+
+                if ( !Utils.overlaps( perception, tilebox ) ) {
                     continue;
                 }
 
