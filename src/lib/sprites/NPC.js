@@ -1,6 +1,6 @@
 import Utils from "../Utils";
 import Config, { DIRS } from "../Config";
-import { QuestSprite } from "./Sprite";
+import QuestSprite from "./QuestSprite";
 
 
 

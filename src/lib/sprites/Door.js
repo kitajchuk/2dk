@@ -1,4 +1,4 @@
-import { QuestSprite } from "./Sprite";
+import QuestSprite from "./QuestSprite";
 import Config from "../Config";
 
 
