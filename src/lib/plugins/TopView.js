@@ -66,7 +66,7 @@ class TopView extends GameBox {
             return;
         }
 
-        if ( this.hero.kickCounter > 0 ) {
+        if ( this.hero.isSwimKicking() ) {
             return;
         }
 
@@ -167,7 +167,7 @@ class TopView extends GameBox {
             return;
         }
 
-        if ( this.hero.diveCounter > 0 ) {
+        if ( this.hero.isDiving() ) {
             return;
         }
 
@@ -909,11 +909,11 @@ class TopView extends GameBox {
 
         this.swimming = true;
 
-        if ( !this.hero.kickCounter ) {
+        if ( !this.hero.isSwimKicking() ) {
             this.hero.physics.maxv = this.hero.physics.controlmaxv / 2;
         }
 
-        if ( this.hero.kickCounter > 0 || this.hero.diveCounter > 0 ) {
+        if ( this.hero.isSwimKicking() || this.hero.isDiving() ) {
             if ( this.hero.canMoveWhileJumping( collision ) ) {
                 this.applyHero( poi, dir );
             }

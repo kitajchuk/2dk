@@ -102,6 +102,16 @@ export default class Hero extends Sprite {
     }
 
 
+    isDiving () {
+        return this.diveCounter > 0;
+    }
+
+
+    isSwimKicking () {
+        return this.kickCounter > 0;
+    }
+
+
     jump () {
         this.maskFX = null;
         this.resetMaxV();

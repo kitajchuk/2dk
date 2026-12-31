@@ -150,7 +150,7 @@ export default class Projectile extends Sprite {
     applyPosition () {
         const poi = this.getNextPoi();
         const { collision, isMapCollision } = this.gamebox.checkElevationCollision( this.position, this, {
-            hero: this.gamebox.checkHero( this.position, this ),
+            hero: !this.gamebox.hero.isDiving() && this.gamebox.checkHero( this.position, this ),
             doors: this.gamebox.checkDoor( this.position, this ),
             camera: this.gamebox.checkCamera( this.position, this ),
             npc: this.gamebox.checkNPC( this.position, this ),
