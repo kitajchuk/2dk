@@ -36,11 +36,11 @@ To develop clone this repo and then:
 
 ```shell
 # Install packages
-yarn
+pnpm install
 
 # Run local dev server for static frontend
 # Runs watch scripts for all resources for an easy dev experience at localhost:8000
-yarn dev
+pnpm dev
 ```
 
 
@@ -50,19 +50,19 @@ The studio software is an [Electron](https://www.electronjs.org/) application. C
 
 ```shell
 # From project root install packages
-yarn
+pnpm install
 
 # From project root build all resources
-yarn build
+pnpm build
 
 # Move to studio software directory
 cd studio
 
 # Install packages
-yarn
+pnpm install
 
 # Run the electron app
-yarn dev
+pnpm dev
 ```
 
 #### Audio compression

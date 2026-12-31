@@ -19,6 +19,7 @@
     "game development"
   ],
   "main": "./src/main.js",
+  "packageManager": "pnpm@12.31.0",
   "scripts": {
     "dev": "electron ."
   },
@@ -26,6 +27,7 @@
     "electron": "^35.1.0"
   },
   "dependencies": {
+    "chokidar": "^3.6.0",
     "node-lame": "^1.3.2",
     "properjs-lager": "^0.1.2",
     "sharp": "^0.33.5",
