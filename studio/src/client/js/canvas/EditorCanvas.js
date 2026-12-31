@@ -18,6 +18,14 @@ const Utils = require( "../Utils" );
 const Config = require( "../Config" );
 const EditorCursor = require( "./EditorCursor" );
 const EditorDraggable = require( "./EditorDraggable" );
+const {
+    parseFormJson,
+    CoordPairSchema,
+    ActionQuestSchema,
+    PayloadSchema,
+    SpawnQuestSchema,
+    NpcStatesSchema,
+} = require( "../../../schemas" );
 
 
 class EditorCanvas {
@@ -1521,9 +1529,10 @@ class EditorCanvas {
                 return;
             }
 
+            try {
             const data = Utils.parseFields( document.querySelectorAll( ".js-npc-field" ) );
-            const coords = JSON.parse( data.coords );
-            const mouseCoords = JSON.parse( data.mouseCoords );
+            const coords = parseFormJson( data.coords, CoordPairSchema, "NPC coords" );
+            const mouseCoords = parseFormJson( data.mouseCoords, CoordPairSchema, "NPC mouse coords" );
             const extraData = {};
 
             if ( data.ai ) {
@@ -1535,7 +1544,7 @@ class EditorCanvas {
             }
 
             if ( data.states ) {
-                extraData.states = JSON.parse( data.states );
+                extraData.states = parseFormJson( data.states, NpcStatesSchema, "NPC states" );
             }
 
             if ( data.aggro ) {
@@ -1557,11 +1566,11 @@ class EditorCanvas {
             }
 
             if ( data.actionQuest ) {
-                extraData.action.quest = JSON.parse( data.actionQuest );
+                extraData.action.quest = parseFormJson( data.actionQuest, ActionQuestSchema, "NPC action quest" );
             }
 
             if ( data.payloadQuest ) {
-                extraData.payload = JSON.parse( data.payloadQuest );
+                extraData.payload = parseFormJson( data.payloadQuest, PayloadSchema, "NPC payload" );
             }
 
             // if ( data.dialogue ) {
@@ -1598,7 +1607,7 @@ class EditorCanvas {
                         const spawn = npc.spawn;
 
                         if ( data.spawnQuest ) {
-                            spawn.quest = JSON.parse( data.spawnQuest );
+                            spawn.quest = parseFormJson( data.spawnQuest, SpawnQuestSchema, "NPC spawn quest" );
                         }
 
                         acc.push({
@@ -1622,11 +1631,14 @@ class EditorCanvas {
     
                 this._applyNPC( renderCoords, this.currentNPC, {
                     ...extraData,
-                    spawnQuest: data.spawnQuest ? JSON.parse( data.spawnQuest ) : undefined,
+                    spawnQuest: data.spawnQuest ? parseFormJson( data.spawnQuest, SpawnQuestSchema, "NPC spawn quest" ) : undefined,
                 });
             }
 
             this.editor.menus.removeMenus();
+            } catch ( error ) {
+                alert( error.message );
+            }
         });
     }
 
@@ -1637,9 +1649,10 @@ class EditorCanvas {
                 return;
             }
 
+            try {
             const data = Utils.parseFields( document.querySelectorAll( ".js-item-field" ) );
             // const coords = JSON.parse( data.coords );
-            const mouseCoords = JSON.parse( data.mouseCoords );
+            const mouseCoords = parseFormJson( data.mouseCoords, CoordPairSchema, "Item mouse coords" );
             const extraData = {};
 
             if ( data.text ) {
@@ -1662,7 +1675,7 @@ class EditorCanvas {
                         const spawn = item.spawn;
 
                         if ( data.spawnQuest ) {
-                            spawn.quest = JSON.parse( data.spawnQuest );
+                            spawn.quest = parseFormJson( data.spawnQuest, SpawnQuestSchema, "Item spawn quest" );
                         }
 
                         acc.push({
@@ -1681,11 +1694,14 @@ class EditorCanvas {
             } else {
                 this._applyItem( mouseCoords, this.currentItem, {
                     ...extraData,
-                    spawnQuest: data.spawnQuest ? JSON.parse( data.spawnQuest ) : undefined,
+                    spawnQuest: data.spawnQuest ? parseFormJson( data.spawnQuest, SpawnQuestSchema, "Item spawn quest" ) : undefined,
                 });
             }
 
             this.editor.menus.removeMenus();
+            } catch ( error ) {
+                alert( error.message );
+            }
         });
     }
 
@@ -1696,8 +1712,9 @@ class EditorCanvas {
                 return;
             }
 
+            try {
             const data = Utils.parseFields( document.querySelectorAll( ".js-fx-field" ) );
-            const coords = JSON.parse( data.coords );
+            const coords = parseFormJson( data.coords, CoordPairSchema, "FX coords" );
             // const mouseCoords = JSON.parse( data.mouseCoords );
             const extraData = {};
 
@@ -1715,6 +1732,9 @@ class EditorCanvas {
             ], this.currentFX, extraData );
 
             this.editor.menus.removeMenus();
+            } catch ( error ) {
+                alert( error.message );
+            }
         });
     }
 
@@ -1725,8 +1745,9 @@ class EditorCanvas {
                 return;
             }
 
+            try {
             const data = Utils.parseFields( document.querySelectorAll( ".js-mapevent-field" ) );
-            const coords = JSON.parse( data.coords );
+            const coords = parseFormJson( data.coords, CoordPairSchema, "Map event coords" );
 
             const newData = {
                 coords,
@@ -1776,6 +1797,9 @@ class EditorCanvas {
             this.map.events.push( newData );
             this.drawEvents();
             this.editor.menus.removeMenus();
+            } catch ( error ) {
+                alert( error.message );
+            }
         });
 
         // When the selected map changes, update the spawn field
@@ -1829,6 +1853,7 @@ class EditorCanvas {
                 return;
             }
 
+            try {
             const data = Utils.parseFields( document.querySelectorAll( ".js-activetile-field" ) );
             const newData = {
                 group: data.group,
@@ -1838,7 +1863,7 @@ class EditorCanvas {
 
             // Coord X & Y are a position on the tileset
             // Could try using the currentTileCoord for now..
-            const tile = JSON.parse( data.tile );
+            const tile = parseFormJson( data.tile, CoordPairSchema, "Active tile coords" );
             newData.offsetX = tile[ 0 ];
             newData.offsetY = tile[ 1 ];
 
@@ -1890,7 +1915,7 @@ class EditorCanvas {
                 }
 
                 if ( data.actionQuest ) {
-                    firstAction.quest = JSON.parse( data.actionQuest );
+                    firstAction.quest = parseFormJson( data.actionQuest, ActionQuestSchema, "Active tile action quest" );
                 }
 
                 newData.actions.push( firstAction );
@@ -1918,7 +1943,7 @@ class EditorCanvas {
                     }
 
                     if ( data.action2Quest ) {
-                        secondAction.quest = JSON.parse( data.action2Quest );
+                        secondAction.quest = parseFormJson( data.action2Quest, ActionQuestSchema, "Active tile second action quest" );
                     }
 
                     newData.actions.push( secondAction );
@@ -1928,6 +1953,9 @@ class EditorCanvas {
             this.map.tiles.push( newData );
             this.drawActiveTiles();
             this.editor.menus.removeMenus();
+            } catch ( error ) {
+                alert( error.message );
+            }
         });
     }
 
@@ -1938,9 +1966,10 @@ class EditorCanvas {
                 return;
             }
 
+            try {
             const data = Utils.parseFields( document.querySelectorAll( ".js-spawn-field" ) );
             // const coords = JSON.parse( data.coords );
-            const mouseCoords = JSON.parse( data.mouseCoords );
+            const mouseCoords = parseFormJson( data.mouseCoords, CoordPairSchema, "Spawn mouse coords" );
             const postData = {
                 x: mouseCoords[ 0 ],
                 y: mouseCoords[ 1 ],
@@ -1971,6 +2000,9 @@ class EditorCanvas {
             }
 
             this.editor.menus.removeMenus();
+            } catch ( error ) {
+                alert( error.message );
+            }
         });
     }
 

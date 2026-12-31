@@ -1,4 +1,5 @@
-const { app, Menu, ipcMain, shell } = require( "electron" );
+const { app, Menu, ipcMain, shell, dialog } = require( "electron" );
+const lager = require( "properjs-lager" );
 const { DB } = require( "./db" );
 
 const isMac = ( process.platform === "darwin" );
@@ -51,6 +52,11 @@ const loadMap = () => {
         setMenu();
     });
 }
+const reportError = ( title, error ) => {
+    const message = error && error.message ? error.message : String( error );
+    lager.error( title, message );
+    dialog.showErrorBox( title, message );
+};
 const loadGame = () => {
     dBase.open( activeGame.id ).then( () => {
         dBase.getGame().then( ( game ) => {
@@ -59,6 +65,8 @@ const loadGame = () => {
             loadMaps();
             setMenu();
         });
+    }).catch( ( error ) => {
+        reportError( "Could not load game", error );
     });
 };
 const resetAll = () => {
@@ -369,6 +377,8 @@ ipcMain.on( "renderer-newgame", ( event, data ) => {
         activeGames = response.games;
         mainWindow.webContents.send( "menu-loadgames", activeGames );
         setMenu();
+    }).catch( ( error ) => {
+        reportError( "Could not create game", error );
     });
 });
 
@@ -377,6 +387,8 @@ ipcMain.on( "renderer-newmap", ( event, data ) => {
         activeMaps = response.maps;
         mainWindow.webContents.send( "menu-loadmaps", activeMaps );
         setMenu();
+    }).catch( ( error ) => {
+        reportError( "Could not create map", error );
     });
 });
 
@@ -417,6 +429,8 @@ ipcMain.on( "renderer-savemap", ( event, data ) => {
     dBase.updateMap( data ).then( ( response ) => {
         activeMaps = response.maps;
         setMenu();
+    }).catch( ( error ) => {
+        reportError( "Could not save map", error );
     });
 });
 

@@ -5,6 +5,7 @@ const shell = require( "shelljs" );
 const { Lame } = require( "node-lame" );
 const utils = require( "./utils" );
 const Cache = require( "./cache" );
+const { assertGameData, assertMapData } = require( "../schemas" );
 
 
 
@@ -55,7 +56,8 @@ class DB {
         const loadMaps = async () => {
             const mapsJSON = await utils.readDir( this.mapsPath );
             const maps = await Promise.all(mapsJSON.map( async ( file ) => {
-                return await utils.readJson( path.join( this.mapsPath, file ) );
+                const map = await utils.readJson( path.join( this.mapsPath, file ) );
+                return assertMapData( map, file );
             }));
             this.cache.set( "maps", maps );
             this.logInfo( "loaded maps" );
@@ -65,7 +67,7 @@ class DB {
         await Promise.all([
             loadMaps(),
             utils.readJson( this.gamePath ).then( ( game ) => {
-                this.cache.set( "game", game );
+                this.cache.set( "game", assertGameData( game, "game.json" ) );
                 this.logInfo( "loaded game" );
             }),
             utils.readDir( this.files.tiles ).then( ( tiles ) => {
@@ -228,7 +230,7 @@ class DB {
     }
 
     addMap ( data ) {
-        return new Promise( ( resolve ) => {
+        return new Promise( ( resolve, reject ) => {
             const map = DB.getModel( "map" );
             // const game = this.cache.get( "game" );
             const mapjson = path.join( this.mapsPath, data.fileName );
@@ -257,6 +259,14 @@ class DB {
                 }
             }
 
+            try {
+                assertMapData( map, `new map ${map.id}` );
+
+            } catch ( error ) {
+                reject( error );
+                return;
+            }
+
             utils.writeJson( mapjson, map, () => {
                 this.logInfo( `create map ${map.id}` );
 
@@ -280,10 +290,19 @@ class DB {
      * UPDATE Events
     *******************************************************************************/
     updateMap ( data ) {
-        return new Promise( ( resolve ) => {
+        return new Promise( ( resolve, reject ) => {
+            try {
+                assertMapData( data, `map ${data.id}` );
+
+            } catch ( error ) {
+                reject( error );
+                return;
+            }
+
             const maps = this.cache.get( "maps" );
-            const map = this._getMap( data.id );
-            const idx = maps.indexOf( map );
+            const currentMap = this._getMap( data.id );
+            const map = structuredClone( currentMap );
+            const idx = maps.indexOf( currentMap );
             const file = path.join( this.mapsPath, `${map.id}.json` );
 
             map.tilesize = Number( data.tilesize );
@@ -321,6 +340,14 @@ class DB {
                 map[ key ] = data[ key ] || map[ key ];
             });
             
+            try {
+                assertMapData( map, `map ${map.id}` );
+
+            } catch ( error ) {
+                reject( error );
+                return;
+            }
+
             utils.writeJson( file, map, () => {
                 maps.splice( idx, 1, map );
 
@@ -583,6 +610,8 @@ class DB {
     static updateGame ( data ) {
         const gameDir = path.join( process.cwd(), "games", data.id );
 
+        assertGameData( data, `game.json for ${data.id}` );
+
         // Save new game data
         utils.writeJson( path.join( gameDir, "game.json" ), data );
         lager.info( `DB-static: saved new game.json for ${data.id}` );
@@ -603,7 +632,7 @@ class DB {
 
 
     static addGame ( data ) {
-        return new Promise( ( resolve ) => {
+        return new Promise( ( resolve, reject ) => {
             DB.getGames().then( ( games ) => {
                 const gameModel = DB.getModel( "game" );
                 const newGame = {
@@ -630,6 +659,14 @@ class DB {
                 newGame.release = Number( data.release ) || gameModel.release;
                 newGame.plugin = data.plugin || gameModel.plugin;
                 newGame.icon = "icon.png";
+
+                try {
+                    assertGameData( newGame, `new game ${newGame.id}` );
+
+                } catch ( error ) {
+                    reject( error );
+                    return;
+                }
 
                 games.push( DB.getGameSlice( newGame ) );
 
