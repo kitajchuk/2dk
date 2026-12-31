@@ -1,5 +1,8 @@
+/** @import { PayloadData } from "../../../../src/lib/types.js" */
+
 const dialogue = require("./dialogue");
 
+/** @type {PayloadData} */
 module.exports = {
     // This will run above all else so long as the hero has the status...
     checkStatus: undefined || {

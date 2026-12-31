@@ -1,5 +1,8 @@
+/** @import { MapEventData } from "../../../../src/lib/types.js" */
+
 const dialogue = require("./dialogue");
 
+/** @type {MapEventData} */
 module.exports = {
     coords: [
         0,

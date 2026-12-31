@@ -14,7 +14,13 @@ import HUD from "./HUD";
 
 
 
+/**
+ * Active play session: map, hero, camera, collision, and persistence.
+ */
 export default class GameBox {
+    /**
+     * @param {import("./Player.js").default} player
+     */
     constructor ( player ) {
         this.player = player;
         this.dropin = false;
@@ -476,6 +482,9 @@ export default class GameBox {
     }
 
 
+    /**
+     * Restore persisted hero state. A stored health of 0 is treated as a living save.
+     */
     seedStorage () {
         if ( this.player.query.nostorage ) {
             return;

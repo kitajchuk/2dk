@@ -1,3 +1,6 @@
+/** @import { ProjectileData } from "../../../../src/lib/types.js" */
+
+/** @type {ProjectileData} */
 module.exports = {
     id: "",
     name: "",

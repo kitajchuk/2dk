@@ -1,3 +1,5 @@
+/** @import { GameData, MapData } from "../../../../../src/lib/types.js" */
+
 const { ipcRenderer } = require( "electron" );
 
 const {
@@ -23,7 +25,9 @@ class EditorCanvas {
         this.loader = new window.lib2dk.Loader();
         this.editor = editor;
         this.mode = null;
+        /** @type {MapData|null} */
         this.map = null;
+        /** @type {GameData|null} */
         this.game = null;
         this.spawn = null;
         this.assets = {};

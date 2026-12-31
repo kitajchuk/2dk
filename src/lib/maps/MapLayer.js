@@ -1,8 +1,14 @@
+// @ts-check
+/** @import { MapLayerData } from "../types.js" */
+
 /*******************************************************************************
 * MapLayer
 * Normalize a rendering layer for Canvas and Context.
 *******************************************************************************/
 class MapLayer {
+    /**
+     * @param {MapLayerData} data
+     */
     constructor ( data ) {
         this.data = data;
         this.build();
@@ -18,6 +24,10 @@ class MapLayer {
     }
 
 
+    /**
+     * @param {number} width
+     * @param {number} height
+     */
     update ( width, height ) {
         this.data.width = width;
         this.data.height = height;

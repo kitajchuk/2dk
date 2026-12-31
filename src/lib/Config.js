@@ -1,3 +1,5 @@
+// @ts-check
+
 const styleRoot = window.getComputedStyle( document.documentElement );
 
 
@@ -222,6 +224,13 @@ const Config = {
 
 
 
+/**
+ * Engine enums and runtime constants shared by the Player and Studio.
+ * @typedef {typeof Config} ConfigType
+ */
+
+
+
 export const DIRS = [
     Config.facing.UP,
     Config.facing.DOWN,
@@ -231,4 +240,5 @@ export const DIRS = [
 
 
 
+/** @type {ConfigType} */
 export default Config;

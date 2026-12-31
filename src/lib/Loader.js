@@ -1,8 +1,20 @@
+// @ts-check
+/** @import { GameData, MapData } from "./types.js" */
+
 const cache = {};
 
 
 
+/**
+ * Fetch and cache game assets by URL.
+ */
 export default class Loader {
+    /**
+     * Read or write the shared asset cache.
+     * @param {string} [id]
+     * @param {HTMLImageElement|Object|true} [val]
+     * @returns {*}
+     */
     static cash ( id, val ) {
         if ( val ) {
             cache[ id ] = val;
@@ -12,6 +24,11 @@ export default class Loader {
     }
 
 
+    /**
+     * Load one bundled resource by file extension.
+     * @param {string} url
+     * @returns {Promise<HTMLImageElement|Object|true>|undefined}
+     */
     load ( url ) {
         const type = url.split( "/" ).pop().split( "." ).pop();
 
@@ -72,6 +89,10 @@ export default class Loader {
     }
 
 
+    /**
+     * @param {string} url
+     * @returns {Promise<GameData|MapData|Object>}
+     */
     loadJson ( url ) {
         return new Promise( ( resolve ) => {
             if ( cache[ url ] ) {
@@ -88,6 +109,14 @@ export default class Loader {
     }
 
 
+    /**
+     * Load game.json and every URL in `bundle`.
+     * Mobile skips mp3s.
+     * @param {string} game
+     * @param {boolean} device
+     * @param {(counter: number, length: number) => void} onLoadCallback
+     * @returns {Promise<GameData>}
+     */
     async loadBundle ( game, device, onLoadCallback ) {
         const data = await this.loadJson( game );
 

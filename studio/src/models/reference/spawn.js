@@ -1,3 +1,6 @@
+/** @import { Spawn } from "../../../../src/lib/types.js" */
+
+/** @type {Spawn} */
 module.exports = {
     x: 0,
     y: 0,

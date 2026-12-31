@@ -1,3 +1,5 @@
+/** @import { ItemData } from "../../../../src/lib/types.js" */
+
 const dialogue = require("./dialogue");
 const spawn = require("./spawn");
 
@@ -10,6 +12,7 @@ const itemReference = {
     dialogue: undefined || dialogue,
 };
 
+/** @type {ItemData} */
 module.exports = {
     id: "",
     name: "",

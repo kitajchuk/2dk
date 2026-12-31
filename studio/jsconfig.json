@@ -1,0 +1,13 @@
+{
+  "compilerOptions": {
+    "checkJs": false,
+    "strict": false,
+    "noImplicitAny": false,
+    "module": "commonjs",
+    "target": "esnext",
+    "lib": ["esnext", "dom"],
+    "maxNodeModuleJsDepth": 0
+  },
+  "include": ["src/**/*.js", "../src/lib/types.js"],
+  "exclude": ["src/templates/**/*.js", "src/models/**/*.js", "public/**/*.js"]
+}

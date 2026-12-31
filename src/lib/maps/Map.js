@@ -1,3 +1,5 @@
+/** @import { MapData } from "../types.js" */
+
 import Utils from "../Utils";
 import Loader from "../Loader";
 import Config from "../Config";
@@ -21,6 +23,10 @@ import KeyItem from "../sprites/KeyItem";
 * manages Map offset and Camera position.
 *******************************************************************************/
 export default class Map {
+    /**
+     * @param {MapData} data
+     * @param {import("../GameBox.js").default} gamebox
+     */
     constructor ( data, gamebox ) {
         this.gamebox = gamebox;
         this.gamequest = this.gamebox.gamequest;

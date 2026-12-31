@@ -1,3 +1,5 @@
+/** @import { NpcData } from "../../../../src/lib/types.js" */
+
 const action = require("./action");
 const frame = require("./frame");
 const spawn = require("./spawn");
@@ -25,6 +27,7 @@ const verbType = {
     right: {}
 };
 
+/** @type {NpcData} */
 module.exports = {
     id: "",
     name: "", 

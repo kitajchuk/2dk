@@ -1,3 +1,5 @@
+/** @import { GameData, MapData } from "../../../../src/lib/types.js" */
+
 const { ipcRenderer } = require( "electron" );
 
 const {
@@ -24,8 +26,11 @@ class Editor {
         this.baseUrl = `${window.location.pathname}`;
         this.mode = null;
         this.data = {
+            /** @type {GameData|null} */
             game: null,
+            /** @type {MapData|null} */
             map: null,
+            /** @type {MapData[]} */
             maps: [],
             assets: {},
         };

@@ -1,5 +1,8 @@
+/** @import { ActiveTileData } from "../../../../src/lib/types.js" */
+
 const action = require("./action");
 
+/** @type {ActiveTileData} */
 module.exports = {
     group: "",
     layer: "",

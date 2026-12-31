@@ -1,3 +1,6 @@
+/** @import { Frame } from "../../../../src/lib/types.js" */
+
+/** @type {Frame} */
 module.exports = {
     offsetX: 0,
     offsetY: 0,

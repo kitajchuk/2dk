@@ -1,3 +1,6 @@
+/** @import { DialogueData } from "../../../../src/lib/types.js" */
+
+/** @type {DialogueData} */
 module.exports = {
     type: "",
     text: [],

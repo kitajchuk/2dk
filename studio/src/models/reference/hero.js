@@ -1,3 +1,5 @@
+/** @import { HeroSpriteData } from "../../../../src/lib/types.js" */
+
 const frame = require("./frame");
 
 // Weapon or shield frame reference
@@ -20,6 +22,7 @@ const verbType = {
     right: {}
 };
 
+/** @type {HeroSpriteData} */
 module.exports = {
     id: "",
     name: "", 

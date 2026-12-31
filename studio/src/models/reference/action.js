@@ -1,5 +1,8 @@
+/** @import { ActionData } from "../../../../src/lib/types.js" */
+
 const dialogue = require("./dialogue");
 
+/** @type {ActionData} */
 module.exports = {
     verb: "",
     dir: undefined || "",

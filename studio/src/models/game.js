@@ -1,8 +1,11 @@
+/** @import { GameData } from "../../../src/lib/types.js" */
+
 const companion = {
     id: "",
     type: ""
 };
 
+/** @see GameData */
 module.exports = {
     id: "",
     name: "",

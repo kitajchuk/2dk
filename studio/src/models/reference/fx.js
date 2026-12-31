@@ -1,3 +1,5 @@
+/** @import { FxData } from "../../../../src/lib/types.js" */
+
 // Maps reference source FX in game.json
 const fxReference = {
     id: "",
@@ -9,6 +11,7 @@ const fxReference = {
     type: ""
 };
 
+/** @type {FxData} */
 module.exports = {
     id: "",
     name: "", 

@@ -1,0 +1,13 @@
+{
+  "compilerOptions": {
+    "checkJs": false,
+    "strict": false,
+    "noImplicitAny": false,
+    "module": "esnext",
+    "target": "esnext",
+    "lib": ["esnext", "dom"],
+    "maxNodeModuleJsDepth": 0
+  },
+  "include": ["src/**/*.js"],
+  "exclude": ["studio/public/js/2dk.js"]
+}

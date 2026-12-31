@@ -1,3 +1,5 @@
+/** @import { SpriteData } from "../types.js" */
+
 import Utils from "../Utils";
 import Loader from "../Loader";
 import Config, { DIRS } from "../Config";
@@ -10,6 +12,10 @@ import Config, { DIRS } from "../Config";
 * All sprites need update, blit, render AND destroy methods...
 *******************************************************************************/
 export default class Sprite {
+    /**
+     * @param {SpriteData} data
+     * @param {import("../maps/Map.js").default} map
+     */
     constructor ( data, map ) {
         this.data = data;
         this.map = map;

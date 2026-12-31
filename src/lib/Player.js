@@ -1,3 +1,5 @@
+/** @import { GameData, GameHeroRef, HeroSpriteData, NpcRef, ItemRef, FxRef, PlayerQuery, SpriteData } from "./types.js" */
+
 import Utils from "./Utils";
 import Config from "./Config";
 import GamePad from "./GamePad";
@@ -11,7 +13,19 @@ import { renderMenu, renderSplash, renderGameInfo, renderSplashInfo } from "./DO
 
 
 
+/**
+ * Runtime game host. Loads game.json, owns storage, and starts GameBox.
+ */
 export default class Player extends Controller {
+    /** @type {GameData} */
+    data;
+
+    /** @type {HeroSpriteData & GameHeroRef} */
+    heroData;
+
+    /** @type {PlayerQuery} */
+    query;
+
     constructor () {
         super();
 
@@ -270,6 +284,10 @@ export default class Player extends Controller {
     }
 
 
+    /**
+     * Restart the current game. Death persists storage; Reset Game clears it first.
+     * @param {{persist?: boolean}} [options]
+     */
     reset ({ persist = false } = {}) {
         // Stop the RAF loop
         this.hardStop();
@@ -329,6 +347,10 @@ export default class Player extends Controller {
 /*******************************************************************************
 * Debug, loading etc...
 *******************************************************************************/
+    /**
+     * Load game.json, restore playtime, and build the splash screen.
+     * @returns {Promise<void>}
+     */
     async load () {
         this.data = await this.loader.loadBundle( "game.json", this.device, ( counter, length ) => {
             this.splashLoad.innerHTML = renderSplash( `Loaded ${counter} of ${length} game resources...` );
@@ -361,7 +383,10 @@ export default class Player extends Controller {
     }
 
 
-    // Debugging and feature flagging...
+    /**
+     * Parse development query flags from the game URL.
+     * @returns {void}
+     */
     debug () {
         const query = new URLSearchParams( window.location.search );
 
@@ -381,6 +406,11 @@ export default class Player extends Controller {
     }
 
 
+    /**
+     * Merge the active hero library record with the game.json hero pointer.
+     * Query `?map=` is a bare map id and is stored as `maps/<id>`.
+     * @returns {HeroSpriteData & GameHeroRef}
+     */
     getHeroData () {
         const heroData = Utils.merge( this.data.heroes[ this.data.hero.sprite ], this.data.hero );
 
@@ -414,6 +444,13 @@ export default class Player extends Controller {
     }
 
 
+    /**
+     * Merge a map reference with its game.json library record.
+     * @param {NpcRef|ItemRef|FxRef|Object} data
+     * @param {"npcs"|"items"|"fx"|"heroes"|"projectiles"|string} type
+     * @param {boolean} [force=false]
+     * @returns {SpriteData|*}
+     */
     getMergedData ( data, type, force = false ) {
         const baseData = this.data[ type ].find( ( obj ) => {
             return ( obj.id === data.id );

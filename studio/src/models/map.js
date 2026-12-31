@@ -1,3 +1,5 @@
+/** @import { MapData } from "../../../src/lib/types.js" */
+
 const cellauto = {
     algo: "maze",
     walls: {
@@ -8,6 +10,7 @@ const cellauto = {
     ],
 };
 
+/** @see MapData */
 module.exports = {
     id: "",
     name: "",

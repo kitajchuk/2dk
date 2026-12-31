@@ -1,3 +1,5 @@
+/** @import { Box, TextureCell } from "./types.js" */
+
 import Config from "./Config";
 import Hero from "./sprites/Hero";
 
@@ -71,9 +73,17 @@ const Utils = {
     },
 
 
+    /**
+     * @param {Box} box1
+     * @param {Box} box2
+     * @param {number} [tolerance=0]
+     * @param {Box|null} [out=null]
+     * @returns {Box|false}
+     */
     collide ( box1, box2, tolerance = 0, out = null ) {
         if ( this.overlaps( box1, box2, tolerance ) ) {
-            const collides = out || {};
+            /** @type {Box} */
+            const collides = out || { x: 0, y: 0, width: 0, height: 0 };
 
             // box1.x1 snapped to ZERO
             collides.x = Math.max( 0, ( box1.x - box2.x ) );
@@ -272,6 +282,17 @@ const Utils = {
     },
 
 
+    /**
+     * Draw one map cell. `tile` is `0` or a stack of tileset pixel coords.
+     * @param {CanvasRenderingContext2D} context
+     * @param {CanvasImageSource} image
+     * @param {TextureCell} tile
+     * @param {number} tileSize
+     * @param {number} gridSize
+     * @param {number} x
+     * @param {number} y
+     * @param {{x?: number, y?: number}|null} [bleed=null]
+     */
     drawMapTile ( context, image, tile, tileSize, gridSize, x, y, bleed = null ) {
         // Position has tiles: Array[Array[x, y], Array[x, y]]
         if ( Array.isArray( tile ) ) {
@@ -301,6 +322,14 @@ const Utils = {
     },
 
 
+    /**
+     * @param {CanvasRenderingContext2D} context
+     * @param {CanvasImageSource} image
+     * @param {TextureCell[][]} textures
+     * @param {number} tileSize
+     * @param {number} gridSize
+     * @param {{x?: number, y?: number}|null} [bleed=null]
+     */
     drawMapTiles ( context, image, textures, tileSize, gridSize, bleed = null ) {
         for ( let y = textures.length; y--; ) {
             const row = textures[ y ];
