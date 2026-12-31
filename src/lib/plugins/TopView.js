@@ -535,7 +535,7 @@ class TopView extends GameBox {
 
         // Get the destination event
         const destEvent = this.map.getEvent( destCoords );
-        const isEventDoor = destEvent && destEvent.data.type === Config.events.DOOR;
+        const isEventDoor = this.hero.canDoTileJumpEvent( destEvent );
 
         // Get the destination active tiles
         const activeTiles = this.map.getActiveTileOnCoords( destCoords );

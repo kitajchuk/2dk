@@ -1363,6 +1363,15 @@ export default class Hero extends Sprite {
     }
 
 
+    canDoTileJumpEvent ( event ) {
+        return (
+            event &&
+            event.data.type === Config.events.DOOR &&
+            event.data.verb !== Config.verbs.DIVE
+        );
+    }
+
+
     canEventDive ( collision ) {
         return (
             collision.event.data.type === Config.events.DOOR &&
