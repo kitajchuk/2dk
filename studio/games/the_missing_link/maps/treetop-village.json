@@ -38,6 +38,7 @@
     ],
     "npcs": [],
     "items": [],
+    "objects": [],
     "collision": [],
     "textures": {
         "background": [

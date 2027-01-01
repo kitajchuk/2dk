@@ -379,6 +379,7 @@
 }
 .editor__canvas__pane.is-npc,
 .editor__canvas__pane.is-item,
+.editor__canvas__pane.is-obj,
 .editor__canvas__pane.is-fx,
 .editor__canvas__pane.is-spawn,
 .editor__canvas__pane.is-event,
@@ -401,6 +402,7 @@
 }
 .editor__canvas__pane.is-npc #editor-mapgrid-canvas,
 .editor__canvas__pane.is-item #editor-mapgrid-canvas,
+.editor__canvas__pane.is-obj #editor-mapgrid-canvas,
 .editor__canvas__pane.is-fx #editor-mapgrid-canvas,
 .editor__canvas__pane.is-spawn #editor-mapgrid-canvas,
 .editor__canvas__pane.is-event #editor-mapgrid-canvas,
@@ -413,6 +415,7 @@
 }
 .editor__canvas__pane.is-npc #editor-collider-canvas,
 .editor__canvas__pane.is-item #editor-collider-canvas,
+.editor__canvas__pane.is-obj #editor-collider-canvas,
 .editor__canvas__pane.is-fx #editor-collider-canvas,
 .editor__canvas__pane.is-spawn #editor-collider-canvas,
 .editor__canvas__pane.is-event #editor-collider-canvas,
@@ -458,7 +461,8 @@
 }
 .editor__fx,
 .editor__npc,
-.editor__item {
+.editor__item,
+.editor__obj {
     z-index: 3;
     pointer-events: none;
 }
@@ -773,4 +777,9 @@
 }
 .editor__picker__sprite__grid > div > * {
     pointer-events: none;
+}
+.editor__picker__sprite__grid canvas {
+    max-width: 100%;
+    height: auto;
+    image-rendering: pixelated;
 }

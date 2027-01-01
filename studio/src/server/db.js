@@ -328,7 +328,8 @@ class DB {
                 "tiles",
                 "events",
                 "npcs",
-                "items"
+                "items",
+                "objects"
             ];
 
             // Cellauto maps don't have saved textures

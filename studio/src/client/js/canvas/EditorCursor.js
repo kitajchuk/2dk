@@ -65,9 +65,10 @@ class EditorCursor {
         if ( sprite ) {
             const isNPC = this.editor.layers.mode === Config.EditorLayers.modes.NPC;
             const isFX = this.editor.layers.mode === Config.EditorLayers.modes.FX;
+            const isObject = this.editor.layers.mode === Config.EditorLayers.modes.OBJ;
             
-            // NPCs can be locked to the tile grid
-            if ( isFX || ( isNPC && this.editorCanvas.dom.snapNPCToGrid.checked ) ) {
+            // Objects stay locked to the tile grid. NPCs can opt in.
+            if ( isObject || isFX || ( isNPC && this.editorCanvas.dom.snapNPCToGrid.checked ) ) {
                 const offsetCoords = this.getCursorOffsetCoords( coords, sprite );
                 x = offsetCoords[ 0 ] * this.map.tilesize;
                 y = offsetCoords[ 1 ] * this.map.tilesize;
@@ -259,6 +260,11 @@ class EditorCursor {
 
     applyCursorItem () {
         this._applyCursorSprite( this.editorCanvas.currentItem );
+    }
+
+
+    applyCursorObject () {
+        this._applyCursorSprite( this.editorCanvas.currentObject );
     }
 
 

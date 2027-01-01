@@ -41,6 +41,8 @@ module.exports = {
     npcs: [],
     // Item reference (game.json)
     items: [],
+    // Object reference (game.json)
+    objects: [],
     collision: [],
     textures: {
         background: [],

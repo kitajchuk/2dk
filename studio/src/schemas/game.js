@@ -98,6 +98,16 @@ const NpcSchema = z.strictObject({
     states: z.array( NpcStateSchema ).optional(),
 });
 
+const ObjectSchema = z.strictObject({
+    id: z.string(),
+    name: z.string(),
+    width: z.number(),
+    height: z.number(),
+    image: z.string(),
+    offsetX: z.number(),
+    offsetY: z.number(),
+});
+
 const FxSchema = z.strictObject({
     id: z.string(),
     name: z.string(),
@@ -185,6 +195,7 @@ const GameDataSchema = z.strictObject({
     stats: z.record( z.string(), StatValueSchema ),
     items: z.array( ItemSchema ),
     npcs: z.array( NpcSchema ),
+    objects: z.array( ObjectSchema ),
     fx: z.array( FxSchema ),
     projectiles: z.array( ProjectileSchema ),
     bundle: z.array( z.string() ),
@@ -195,6 +206,7 @@ module.exports = {
     HeroSchema,
     ItemSchema,
     NpcSchema,
+    ObjectSchema,
     FxSchema,
     ProjectileSchema,
     GameDataSchema,

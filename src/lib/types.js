@@ -224,6 +224,25 @@
  */
 
 /**
+ * Object library record in game.json. Environmental stamps such as trees.
+ * @typedef {Object} ObjectData
+ * @property {string} id
+ * @property {string} name
+ * @property {number} width
+ * @property {number} height
+ * @property {string} image
+ * @property {number} offsetX
+ * @property {number} offsetY
+ */
+
+/**
+ * Map object instance. `id` points at `GameData.objects`.
+ * @typedef {Object} ObjectRef
+ * @property {string} id
+ * @property {Spawn} spawn
+ */
+
+/**
  * FX library record in game.json.
  * @typedef {Object} FxData
  * @property {string} id
@@ -330,6 +349,7 @@
  * @property {Object} stats
  * @property {ItemData[]} items
  * @property {NpcData[]} npcs
+ * @property {ObjectData[]} objects
  * @property {FxData[]} fx
  * @property {ProjectileData[]} projectiles
  * @property {string[]} bundle
@@ -360,6 +380,7 @@
  * @property {MapEventData[]} events
  * @property {NpcRef[]} npcs
  * @property {ItemRef[]} items
+ * @property {ObjectRef[]} objects
  * @property {number[][]} collision
  * @property {{background: TextureCell[][], foreground: TextureCell[][]}} textures
  */

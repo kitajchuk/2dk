@@ -9,6 +9,7 @@ const {
 const {
     renderNPC,
     renderSprite,
+    renderObject,
     renderTile,
     renderSpawn,
     renderEvent,
@@ -44,6 +45,7 @@ class EditorCanvas {
         this.tilesetCoords = [];
         this.currentNPC = null;
         this.currentItem = null;
+        this.currentObject = null;
         this.currentFX = null;
         this.isEscape = false;
         this.isMouseDownTiles = false;
@@ -63,11 +65,13 @@ class EditorCanvas {
             all: document.querySelectorAll( ".js-picker" ),
             npcPickerBox: document.getElementById( "editor-npc-picker-box" ),
             itemPickerBox: document.getElementById( "editor-item-picker-box" ),
+            objPickerBox: document.getElementById( "editor-obj-picker-box" ),
             fxPickerBox: document.getElementById( "editor-fx-picker-box" ),
         };
         this.pickerLayers = [
             Config.EditorLayers.modes.NPC,
             Config.EditorLayers.modes.ITEM,
+            Config.EditorLayers.modes.OBJ,
             Config.EditorLayers.modes.FX,
         ];
         this.layers = {
@@ -78,6 +82,7 @@ class EditorCanvas {
             fx: document.getElementById( "editor-fx" ),
             npc: document.getElementById( "editor-npc" ),
             item: document.getElementById( "editor-item" ),
+            obj: document.getElementById( "editor-obj" ),
             spawn: document.getElementById( "editor-spawn" ),
             event: document.getElementById( "editor-event" ),
             tiles: document.getElementById( "editor-tiles" ),
@@ -89,6 +94,7 @@ class EditorCanvas {
             fx: null,
             npc: null,
             item: null,
+            obj: null,
         };
         this.canvases = {
             tilepaint: document.getElementById( "editor-tilepaint-canvas" ),
@@ -204,6 +210,7 @@ class EditorCanvas {
             this.lastEraseCoords = null;
             this.currentNPC = null;
             this.currentItem = null;
+            this.currentObject = null;
             this.tilesetCoords = [];
             this.map = null;
             this.game = null;
@@ -273,12 +280,14 @@ class EditorCanvas {
             this.drawColliders();
             this.drawNPCs();
             this.drawItems();
+            this.drawObjects();
             this.drawFX();
             this.drawSpawns();
             this.drawEvents();
             this.drawActiveTiles();
             this.renderNPCLoadout();
             this.renderItemLoadout();
+            this.renderObjectLoadout();
             this.renderFXLoadout();
         });
     }
@@ -445,6 +454,29 @@ class EditorCanvas {
     }
 
 
+    drawObjects () {
+        this.map.objects.forEach( ( object ) => {
+            const baseObject = this.game.objects.find( ( gobj ) => {
+                return object.id === gobj.id;
+            });
+
+            if ( baseObject ) {
+                this.contexts.obj.context.drawImage(
+                    this.assets[ baseObject.image ],
+                    baseObject.offsetX,
+                    baseObject.offsetY,
+                    baseObject.width,
+                    baseObject.height,
+                    object.spawn.x,
+                    object.spawn.y,
+                    baseObject.width,
+                    baseObject.height
+                );
+            }
+        });
+    }
+
+
     drawFX () {
         this.map.fx.forEach( ( fx ) => {
             const baseFX = this.game.fx.find( ( gitem ) => {
@@ -584,6 +616,13 @@ class EditorCanvas {
     }
 
 
+    renderObjectLoadout () {
+        this.pickers.objPickerBox.innerHTML = this.game.objects.map( ( object ) => {
+            return renderObject( object, this.game );
+        }).join( "" );
+    }
+
+
     renderFXLoadout () {
         this.pickers.fxPickerBox.innerHTML = this.game.fx.map( ( fx ) => {
             return renderSprite( fx, this.game, "fx" );
@@ -643,7 +682,7 @@ class EditorCanvas {
         this.draggable.setLayer( layer );
         this.togglePickers( layer );
 
-        if ( layer === Config.EditorLayers.modes.ITEM || layer === Config.EditorLayers.modes.NPC ) {
+        if ( layer === Config.EditorLayers.modes.ITEM || layer === Config.EditorLayers.modes.NPC || layer === Config.EditorLayers.modes.OBJ ) {
             this.clearTileset();
 
         // Clear NPC & Object previews (if they exist)
@@ -875,6 +914,7 @@ class EditorCanvas {
     resetCurrentNPCAndItem () {
         this.currentNPC = null;
         this.currentItem = null;
+        this.currentObject = null;
     }
 
 
@@ -926,6 +966,11 @@ class EditorCanvas {
 
     applyPreviewItem () {
         this._applyPreviewSprite( this.currentItem );
+    }
+
+
+    applyPreviewObject () {
+        this._applyPreviewSprite( this.currentObject );
     }
 
 
@@ -1294,6 +1339,87 @@ class EditorCanvas {
 
         } else if ( this.currentItem && this.editor.actions.mode === Config.EditorActions.modes.BRUSH ) {
             this.renderItemMenu( coords );
+        }
+    }
+
+
+    applyObject ( coords ) {
+        this._applyObject( coords, this.currentObject );
+    }
+
+
+    _applyObject ( coords, object ) {
+        if ( object && this.editor.actions.mode == Config.EditorActions.modes.BRUSH ) {
+            const offsetCoords = this.cursor.getCursorOffsetCoords( coords, object );
+            const spawnX = offsetCoords[ 0 ] * this.map.tilesize;
+            const spawnY = offsetCoords[ 1 ] * this.map.tilesize;
+            const newObject = {
+                id: object.id,
+                spawn: {
+                    x: spawnX,
+                    y: spawnY,
+                },
+            };
+            const existingObject = this.map.objects.find( ( mapObject ) => {
+                return (
+                    mapObject.id === newObject.id &&
+                    mapObject.spawn.x === newObject.spawn.x &&
+                    mapObject.spawn.y === newObject.spawn.y
+                );
+            });
+
+            if ( existingObject ) {
+                return;
+            }
+
+            this.map.objects.push( newObject );
+
+            this.contexts.obj.context.drawImage(
+                this.assets[ object.image ],
+                object.offsetX,
+                object.offsetY,
+                object.width,
+                object.height,
+                newObject.spawn.x,
+                newObject.spawn.y,
+                object.width,
+                object.height
+            );
+
+        } else if ( this.editor.actions.mode === Config.EditorActions.modes.ERASE ) {
+            const cursorPoint = this.getCursorPoint();
+            const topmostObjects = this.map.objects.filter( ( mapObject ) => {
+                const baseObject = this.game.objects.find( ( gobj ) => {
+                    return mapObject.id === gobj.id;
+                });
+
+                if ( !baseObject ) {
+                    return false;
+                }
+
+                return window.lib2dk.Utils.collide({
+                    x: mapObject.spawn.x,
+                    y: mapObject.spawn.y,
+                    width: baseObject.width,
+                    height: baseObject.height,
+                }, cursorPoint );
+            });
+            const topmostObject = topmostObjects.pop();
+
+            if ( topmostObject ) {
+                this.map.objects = this.map.objects.reduce( ( acc, mapObject ) => {
+                    if ( mapObject.spawn.x === topmostObject.spawn.x && mapObject.spawn.y === topmostObject.spawn.y ) {
+                        return acc;
+                    }
+
+                    acc.push( mapObject );
+
+                    return acc;
+                }, []);
+
+                this.contexts.obj.clear();
+                this.drawObjects();
+            }
         }
     }
 
@@ -2072,6 +2198,24 @@ class EditorCanvas {
         });
 
         document.addEventListener( "click", ( e ) => {
+            const target = e.target.closest( ".js-obj-tile" );
+
+            if ( !target ) {
+                return;
+            }
+
+            const id = target.dataset.obj;
+
+            this.currentObject = this.game.objects.find( ( object ) => {
+                return object.id === id;
+            });
+
+            this.resetPreview();
+            this.applyPreviewObject();
+            this.cursor.applyCursorObject();
+        });
+
+        document.addEventListener( "click", ( e ) => {
             const target = e.target.closest( ".js-fx-tile" );
 
             if ( !target ) {
@@ -2261,6 +2405,9 @@ class EditorCanvas {
                 } else if ( this.currentItem && this.canApplyItem() ) {
                     this.cursor.showCanvasCursor( coords, this.currentItem );
 
+                } else if ( this.currentObject && this.canApplyObject() ) {
+                    this.cursor.showCanvasCursor( coords, this.currentObject );
+
                 } else if ( this.currentFX && this.canApplyFX() ) {
                     this.cursor.showCanvasCursor( coords, this.currentFX );
 
@@ -2296,6 +2443,9 @@ class EditorCanvas {
 
                 } else if ( this.canApplyItem() ) {
                     this.applyItem( coords );
+
+                } else if ( this.canApplyObject() ) {
+                    this.applyObject( coords );
 
                 } else if ( this.canApplyFX() ) {
                     this.applyFX( coords );
@@ -2364,6 +2514,13 @@ class EditorCanvas {
     canApplyItem () {
         return (
             this.editor.layers.mode === Config.EditorLayers.modes.ITEM
+        );
+    }
+
+
+    canApplyObject () {
+        return (
+            this.editor.layers.mode === Config.EditorLayers.modes.OBJ
         );
     }
 

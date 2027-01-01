@@ -41,6 +41,11 @@ const ItemRefSchema = z.strictObject({
     dialogue: DialogueSchema.optional(),
 });
 
+const ObjectRefSchema = z.strictObject({
+    id: z.string(),
+    spawn: SpawnSchema,
+});
+
 const FxRefSchema = z.strictObject({
     id: z.string(),
     dur: z.number(),
@@ -114,6 +119,7 @@ const MapDataSchema = z.strictObject({
     events: z.array( MapEventSchema ),
     npcs: z.array( NpcRefSchema ),
     items: z.array( ItemRefSchema ),
+    objects: z.array( ObjectRefSchema ),
     collision: z.array( z.array( z.number() ) ),
     textures: z.strictObject({
         background: TextureGridSchema,
@@ -125,6 +131,7 @@ const MapDataSchema = z.strictObject({
 module.exports = {
     NpcRefSchema,
     ItemRefSchema,
+    ObjectRefSchema,
     FxRefSchema,
     ActiveTileSchema,
     MapEventSchema,

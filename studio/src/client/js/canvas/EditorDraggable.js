@@ -48,6 +48,7 @@ class EditorDraggable {
         const classes = [ 
             "is-npc", 
             "is-item",
+            "is-obj",
             "is-spawn",
             "is-event",
             "is-tiles",

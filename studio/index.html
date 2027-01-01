@@ -108,6 +108,7 @@
                             <div class="editor__canvas__layer editor__background" id="editor-bg"></div>
                             <div class="editor__canvas__layer editor__npc" id="editor-npc"></div>
                             <div class="editor__canvas__layer editor__item" id="editor-item"></div>
+                            <div class="editor__canvas__layer editor__obj" id="editor-obj"></div>
                             <div class="editor__canvas__layer editor__foreground" id="editor-fg"></div>
                             <div class="editor__canvas__layer editor__fx" id="editor-fx"></div>
                             <div class="editor__canvas__layer editor__collision" id="editor-c"></div>
@@ -160,6 +161,16 @@
                             </span>
                             <span>Items</span>
                             <span class="editor__layer__hide icon js-hide-layer" data-layer="item">
+                                <i data-feather="eye"></i>
+                                <i data-feather="eye-off"></i>
+                            </span>
+                        </div>
+                        <div class="editor__layer js-edit-layer" data-layer="obj">
+                            <span class="icon">
+                                <i data-feather="layers"></i>
+                            </span>
+                            <span>Objects</span>
+                            <span class="editor__layer__hide icon js-hide-layer" data-layer="obj">
                                 <i data-feather="eye"></i>
                                 <i data-feather="eye-off"></i>
                             </span>
@@ -284,6 +295,21 @@
                             <div class="editor__layer">
                                 <div id="" class="editor__picker__box">
                                     <div id="editor-item-picker-box" class="editor__picker__overflow editor__picker__sprite__grid is-padded"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="editor-obj-picker" class="editor__picker js-picker is-hidden">
+                            <div class="editor__layer -merge-down">
+                                <div class="editor__layer__label">
+                                    <span class="icon">
+                                        <i data-feather="grid"></i>
+                                    </span>
+                                    <span>Object Picker</span>
+                                </div>
+                            </div>
+                            <div class="editor__layer">
+                                <div id="" class="editor__picker__box">
+                                    <div id="editor-obj-picker-box" class="editor__picker__overflow editor__picker__sprite__grid is-padded"></div>
                                 </div>
                             </div>
                         </div>

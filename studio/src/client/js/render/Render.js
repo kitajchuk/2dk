@@ -76,6 +76,10 @@ const renderSprite = ( sprite, game, type ) => {
     `;
 };
 
+const renderObject = ( object, game ) => {
+    return renderSprite( object, game, "obj" );
+};
+
 const renderSpawn = ( spawn, rect ) => {
     const id = `spawn-x${spawn.x}-y${spawn.y}`;
 
@@ -149,6 +153,7 @@ module.exports = {
     renderMap,
     renderNPC,
     renderSprite,
+    renderObject,
     renderTile,
     renderGame,
     renderSpawn,
