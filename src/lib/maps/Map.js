@@ -13,6 +13,7 @@ import MapEvent from "./MapEvent";
 import MapFX from "./MapFX";
 import KeyItem from "../sprites/KeyItem";
 import MapObject from "./MapObject";
+import MapOccluder from "./MapOccluder";
 
 
 
@@ -58,25 +59,10 @@ export default class Map {
             },
             textures: {},
         };
-        this._shiftTile = {
-            x: 0,
-            y: 0,
-            width: 0,
-            height: 0,
-        };
         this._tileCoords = [ 0, 0 ];
         this._texX = null;
         this._texY = null;
         this._texturesDirty = true;
-        this._shiftHeroX = null;
-        this._shiftHeroY = null;
-        this._shiftHeroZ = null;
-        this._shiftCompanionX = null;
-        this._shiftCompanionY = null;
-        this._shiftLiftedX = null;
-        this._shiftLiftedY = null;
-        this._shiftHasCompanion = false;
-        this._shiftHasLifted = false;
         this._colliderPool = [];
         this._colliderBuckets = [];
         this._tileGrid = [];
@@ -146,6 +132,13 @@ export default class Map {
         }
         this.objects = null;
 
+        for ( let i = this.occluders.length; i--; ) {
+            this.occluders[ i ].destroy();
+            this.occluders[ i ] = null;
+        }
+        this.occluders = null;
+        this._occluderCelKeys = null;
+
         for ( let i = this.sprites.length; i--; ) {
             this.sprites[ i ].destroy();
             this.sprites[ i ] = null;
@@ -200,6 +193,8 @@ export default class Map {
         this.fx = [];
         this.npcs = [];
         this.objects = [];
+        this.occluders = [];
+        this._occluderCelKeys = {};
         this.doors = [];
         this.enemies = [];
         this.events = [];
@@ -235,8 +230,6 @@ export default class Map {
 
         this._tileWindow.width = width;
         this._tileWindow.height = height;
-        this._shiftTile.width = tilesize;
-        this._shiftTile.height = tilesize;
 
         for ( const id in this.data.textures ) {
             if ( !textures[ id ] ) {
@@ -259,6 +252,8 @@ export default class Map {
 
 
     initSprites () {
+        this.initOccluders();
+
         // Objects
         const objectRefs = this.data.objects || [];
 
@@ -535,6 +530,10 @@ export default class Map {
             this.objects[ i ].blit( elapsed );
         }
 
+        for ( let i = this.occluders.length; i--; ) {
+            this.occluders[ i ].blit( elapsed );
+        }
+
         for ( let i = this.npcs.length; i--; ) {
             this.npcs[ i ].blit( elapsed );
         }
@@ -564,6 +563,10 @@ export default class Map {
     update () {
         for ( let i = this.objects.length; i--; ) {
             this.objects[ i ].update();
+        }
+
+        for ( let i = this.occluders.length; i--; ) {
+            this.occluders[ i ].update();
         }
 
         for ( let i = this.npcs.length; i--; ) {
@@ -643,7 +646,13 @@ export default class Map {
     sortAllSprites () {
         // Sort by (y position + height) ascending to ensure correct render order
         this.allSprites.sort( ( a, b ) => {
-            return a.prio - b.prio;
+            const prio = a.prio - b.prio;
+
+            if ( prio ) {
+                return prio;
+            }
+
+            return ( a.occluder ? 1 : 0 ) - ( b.occluder ? 1 : 0 );
         });
     }
 
@@ -721,73 +730,16 @@ export default class Map {
         this.getBleed( renderBox );
 
         const originChanged = renderBox.x !== this._texX || renderBox.y !== this._texY;
-        const rebuildBackground = originChanged || this._texturesDirty;
-        const rebuildForeground = rebuildBackground || this.foregroundShiftChanged();
 
-        if ( rebuildBackground ) {
+        if ( originChanged || this._texturesDirty ) {
             this.getTextures( renderBox, "background" );
+            this.getTextures( renderBox, "foreground" );
             this._texX = renderBox.x;
             this._texY = renderBox.y;
             this._texturesDirty = false;
         }
 
-        if ( rebuildForeground ) {
-            this.getTextures( renderBox, "foreground" );
-            this.storeForegroundShift();
-        }
-
         return renderBox;
-    }
-
-
-    foregroundShiftChanged () {
-        const hasCompanion = !!this.gamebox.companion;
-        const hasLifted = !!this.gamebox.hero.liftedTile;
-
-        if (
-            this.gamebox.hero.position.x !== this._shiftHeroX ||
-            this.gamebox.hero.position.y !== this._shiftHeroY ||
-            this.gamebox.hero.position.z !== this._shiftHeroZ ||
-            hasCompanion !== this._shiftHasCompanion ||
-            hasLifted !== this._shiftHasLifted
-        ) {
-            return true;
-        }
-
-        if (
-            hasCompanion &&
-            (
-                this.gamebox.companion.position.x !== this._shiftCompanionX ||
-                this.gamebox.companion.position.y !== this._shiftCompanionY
-            )
-        ) {
-            return true;
-        }
-
-        if (
-            hasLifted &&
-            (
-                this.gamebox.hero.liftedTile.position.x !== this._shiftLiftedX ||
-                this.gamebox.hero.liftedTile.position.y !== this._shiftLiftedY
-            )
-        ) {
-            return true;
-        }
-
-        return false;
-    }
-
-
-    storeForegroundShift () {
-        this._shiftHeroX = this.gamebox.hero.position.x;
-        this._shiftHeroY = this.gamebox.hero.position.y;
-        this._shiftHeroZ = this.gamebox.hero.position.z;
-        this._shiftHasCompanion = !!this.gamebox.companion;
-        this._shiftHasLifted = !!this.gamebox.hero.liftedTile;
-        this._shiftCompanionX = this.gamebox.companion ? this.gamebox.companion.position.x : null;
-        this._shiftCompanionY = this.gamebox.companion ? this.gamebox.companion.position.y : null;
-        this._shiftLiftedX = this.gamebox.hero.liftedTile ? this.gamebox.hero.liftedTile.position.x : null;
-        this._shiftLiftedY = this.gamebox.hero.liftedTile ? this.gamebox.hero.liftedTile.position.y : null;
     }
 
 
@@ -829,12 +781,9 @@ export default class Map {
 
                             // Foreground...
                             } else {
-                                const isShiftableForeground = this.checkShiftableForeground( lookupY, lookupX, celsCopy );
+                                const overlayCels = this.getOverlayForegroundCels( lookupX, lookupY, celsCopy );
 
-                                // Shift foreground behind hero render if textures and hero position determine so
-                                // This is only supported if the background texture matches the foreground texture
-                                // so we can just set the foreground tile to 0 and let the background tile render instead
-                                row[ x ] = isShiftableForeground ? 0 : celsCopy;
+                                row[ x ] = overlayCels.length ? overlayCels : 0;
                             }
 
                         // Empty textures are represented as 0 in the texture matrix (data)
@@ -857,64 +806,216 @@ export default class Map {
     }
 
 
-    checkShiftableForeground ( lookupY, lookupX, fgCel ) {
-        // Check if the foreground tile collides with the hero or companion before we even consider shifting
-        const tile = this._shiftTile;
+    initOccluders () {
+        this.occluders = [];
+        this._occluderCelKeys = {};
 
-        tile.x = lookupX * this.data.tilesize;
-        tile.y = lookupY * this.data.tilesize;
+        const foreground = this.data.textures.foreground;
+        const background = this.data.textures.background;
 
-        const heroCollision = Utils.overlaps( tile, this.gamebox.hero.getFullbox( null, true ) );
-        const companionCollision = this.gamebox.companion ? Utils.overlaps( tile, this.gamebox.companion.getFullbox() ) : false;
-        const liftedTileCollision = this.gamebox.hero.liftedTile ? Utils.overlaps( tile, this.gamebox.hero.liftedTile.getFullbox() ) : false;
-
-        if ( !heroCollision && !companionCollision && !liftedTileCollision ) {
-            return false;
+        if ( !foreground || !background ) {
+            return;
         }
 
-        // Compare the current foreground and background cels and if they don't match we can't shift
-        let bgCel = this.data.textures.background[ lookupY ][ lookupX ];
+        const tilesize = this.data.tilesize;
+        const fragments = [];
 
-        if ( fgCel === 0 || bgCel === 0 ) {
-            return false;
+        for ( let y = 0; y < foreground.length; y++ ) {
+            const row = foreground[ y ];
+
+            if ( !row ) {
+                continue;
+            }
+
+            for ( let x = 0; x < row.length; x++ ) {
+                const fgCel = row[ x ];
+                const bgCel = background[ y ] ? background[ y ][ x ] : 0;
+
+                if ( !Array.isArray( fgCel ) || !Array.isArray( bgCel ) ) {
+                    continue;
+                }
+
+                for ( let i = 0; i < fgCel.length; i++ ) {
+                    if ( this.celInStack( fgCel[ i ], bgCel ) ) {
+                        fragments.push({
+                            x,
+                            y,
+                            i,
+                            cel: fgCel[ i ],
+                            used: false,
+                        });
+                    }
+                }
+            }
         }
 
-        fgCel = fgCel[ fgCel.length - 1 ];
-        bgCel = bgCel[ bgCel.length - 1 ];
+        const columns = [];
 
-        if ( fgCel[ 0 ] !== bgCel[ 0 ] && fgCel[ 1 ] !== bgCel[ 1 ] ) {
-            return false;
+        for ( let i = 0; i < fragments.length; i++ ) {
+            const canopy = fragments[ i ];
+
+            if ( canopy.used ) {
+                continue;
+            }
+
+            const trunkY = canopy.cel[ 1 ] + tilesize;
+            let trunk = null;
+
+            for ( let j = 0; j < fragments.length; j++ ) {
+                const candidate = fragments[ j ];
+
+                if (
+                    !candidate.used &&
+                    candidate.x === canopy.x &&
+                    candidate.y === canopy.y + 1 &&
+                    candidate.cel[ 0 ] === canopy.cel[ 0 ] &&
+                    candidate.cel[ 1 ] === trunkY
+                ) {
+                    trunk = candidate;
+                    break;
+                }
+            }
+
+            if ( !trunk ) {
+                continue;
+            }
+
+            canopy.used = true;
+            trunk.used = true;
+            columns.push({
+                x: canopy.x,
+                canopyY: canopy.y,
+                trunkY: trunk.y,
+                tilesetX: canopy.cel[ 0 ],
+                canopy,
+                trunk,
+                used: false,
+            });
         }
 
-        const heroPosition = this.gamebox.hero.position.y + this.gamebox.hero.height;
-        const isShiftable = tile.y + tile.height < heroPosition;
+        columns.sort( ( a, b ) => {
+            if ( a.canopyY !== b.canopyY ) {
+                return a.canopyY - b.canopyY;
+            }
 
-        return isShiftable;
+            return a.x - b.x;
+        });
 
-        // TODO: I think this logic is a non-issue now but keeping an eye on it for a bit...
-        // Foreground is unique in that it can be shifted behind the hero.
-        // However, it's not good enough to just check the current foreground tile.
-        // If the next tile down also contains foreground texture data we need to check
-        // whether it can also be shifted. If not we can assume that the foreground tiles are
-        // "connected" and we should not shift them behind the hero otherwise we'd produce
-        // a rendering glitch.
-        // E.g. hero renders behind one foreground tile and in front of the tile below it
-        // even though visually the hero should be behind both tiles.
+        for ( let i = 0; i < columns.length; i++ ) {
+            const left = columns[ i ];
 
-        // if ( isShiftable ) {
-        //     const nextLookupY = lookupY + 1;
+            if ( left.used ) {
+                continue;
+            }
 
-        //     if ( this.data.textures.foreground[ nextLookupY ][ lookupX ] ) {
-        //         const isNextShiftable = ( nextLookupY * this.data.tilesize ) + this.data.tilesize < heroPosition;
+            let right = null;
 
-        //         return isNextShiftable;
+            for ( let j = 0; j < columns.length; j++ ) {
+                const candidate = columns[ j ];
 
-        //     } else {
-        //         return true;
-        //     }
-        // }
-        
-        // return false;
+                if (
+                    !candidate.used &&
+                    candidate.canopyY === left.canopyY &&
+                    candidate.trunkY === left.trunkY &&
+                    candidate.x === left.x + 1 &&
+                    candidate.tilesetX === left.tilesetX + tilesize
+                ) {
+                    right = candidate;
+                    break;
+                }
+            }
+
+            left.used = true;
+
+            const treeFragments = [
+                {
+                    x: left.canopy.x,
+                    y: left.canopy.y,
+                    i: left.canopy.i,
+                    cel: left.canopy.cel,
+                },
+                {
+                    x: left.trunk.x,
+                    y: left.trunk.y,
+                    i: left.trunk.i,
+                    cel: left.trunk.cel,
+                },
+            ];
+
+            this.markOccluderCel( left.canopy );
+            this.markOccluderCel( left.trunk );
+
+            if ( right ) {
+                right.used = true;
+                treeFragments.push(
+                    {
+                        x: right.canopy.x,
+                        y: right.canopy.y,
+                        i: right.canopy.i,
+                        cel: right.canopy.cel,
+                    },
+                    {
+                        x: right.trunk.x,
+                        y: right.trunk.y,
+                        i: right.trunk.i,
+                        cel: right.trunk.cel,
+                    }
+                );
+                this.markOccluderCel( right.canopy );
+                this.markOccluderCel( right.trunk );
+            }
+
+            treeFragments.sort( ( a, b ) => {
+                if ( a.y !== b.y ) {
+                    return b.y - a.y;
+                }
+
+                if ( a.x !== b.x ) {
+                    return b.x - a.x;
+                }
+
+                return b.i - a.i;
+            });
+
+            this.occluders.push( new MapOccluder({
+                fragments: treeFragments,
+                baseline: ( left.trunkY + 1 ) * tilesize,
+            }, this ) );
+        }
+    }
+
+
+    celInStack ( cel, stack ) {
+        for ( let i = 0; i < stack.length; i++ ) {
+            if ( stack[ i ][ 0 ] === cel[ 0 ] && stack[ i ][ 1 ] === cel[ 1 ] ) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+
+    markOccluderCel ( fragment ) {
+        this._occluderCelKeys[ `${fragment.x},${fragment.y},${fragment.cel[ 0 ]},${fragment.cel[ 1 ]}` ] = true;
+    }
+
+
+    isOccluderCel ( x, y, cel ) {
+        return !!this._occluderCelKeys[ `${x},${y},${cel[ 0 ]},${cel[ 1 ]}` ];
+    }
+
+
+    getOverlayForegroundCels ( x, y, cels ) {
+        const overlayCels = [];
+
+        for ( let i = 0; i < cels.length; i++ ) {
+            if ( !this.isOccluderCel( x, y, cels[ i ] ) ) {
+                overlayCels.push( cels[ i ] );
+            }
+        }
+
+        return overlayCels;
     }
 
 

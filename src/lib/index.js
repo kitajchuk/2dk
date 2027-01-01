@@ -32,6 +32,7 @@ import MapFX from "./maps/MapFX";
 import MapLayer from "./maps/MapLayer";
 import MapEvent from "./maps/MapEvent";
 import MapObject from "./maps/MapObject";
+import MapOccluder from "./maps/MapOccluder";
 import ActiveTiles from "./maps/ActiveTiles";
 import TileBox from "./maps/TileBox";
 import Player from "./Player";
@@ -73,7 +74,7 @@ const lib = {
     GameWorker,
     GameStorage,
     Loader,
-    Map, MapFX, MapLayer, MapEvent, MapObject, ActiveTiles, TileBox,
+    Map, MapFX, MapLayer, MapEvent, MapObject, MapOccluder, ActiveTiles, TileBox,
     CellAutoMap,
     Player, PlayerMenu,
     Spring,
