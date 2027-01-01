@@ -729,7 +729,11 @@ export default class GameBox {
 
 
     storeGrabTile ( grabTile ) {
-        return this.copyTileMatch( grabTile, this._grabTileScratch );
+        const tile = this.copyTileMatch( grabTile, this._grabTileScratch );
+        // Throw is armed on this reused scratch after the first A release.
+        // A new grab must start unarmed or the next lift throws immediately.
+        tile.throw = false;
+        return tile;
     }
 
 
