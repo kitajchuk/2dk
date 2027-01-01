@@ -76,8 +76,15 @@ const renderSprite = ( sprite, game, type ) => {
     `;
 };
 
-const renderObject = ( object, game ) => {
-    return renderSprite( object, game, "obj" );
+const renderObject = ( object ) => {
+    const id = `obj-${object.id}`;
+
+    return html`
+        <div class="js-obj-tile" data-obj="${object.id}">
+            <canvas id="${id}" width="${object.width}" height="${object.height}"></canvas>
+            <div>${object.name}</div>
+        </div>
+    `;
 };
 
 const renderSpawn = ( spawn, rect ) => {

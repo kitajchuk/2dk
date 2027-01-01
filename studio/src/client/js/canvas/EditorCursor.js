@@ -264,7 +264,18 @@ class EditorCursor {
 
 
     applyCursorObject () {
-        this._applyCursorSprite( this.editorCanvas.currentObject );
+        const object = this.editorCanvas.currentObject;
+        const ctx = this.cursors.canvas.getContext( "2d" );
+        const width = object.width;
+        const height = object.height;
+
+        this.cursors.canvas.width = width;
+        this.cursors.canvas.height = height;
+        this.cursors.canvas.style.width = `${width}px`;
+        this.cursors.canvas.style.height = `${height}px`;
+
+        ctx.imageSmoothingEnabled = false;
+        this.editorCanvas.drawObject( ctx, object, 0, 0 );
     }
 
 

@@ -7,15 +7,9 @@ const {
     NpcStateSchema,
     PayloadSchema,
     SpawnSchema,
+    TextureGridSchema,
 } = require( "./common" );
 
-
-const TextureCellSchema = z.union([
-    z.literal( 0 ),
-    z.array( CoordPairSchema ).min( 1 ),
-]);
-
-const TextureGridSchema = z.array( z.array( TextureCellSchema ) );
 
 const CellautoTextureSchema = z.strictObject({
     name: z.string(),

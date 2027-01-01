@@ -783,3 +783,11 @@
     height: auto;
     image-rendering: pixelated;
 }
+.editor__picker__object__grid {
+    grid-template-columns: 1fr;
+}
+.editor__picker__object__grid canvas {
+    max-width: none;
+    width: auto;
+    height: auto;
+}

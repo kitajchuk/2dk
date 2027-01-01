@@ -224,15 +224,14 @@
  */
 
 /**
- * Object library record in game.json. Environmental stamps such as trees.
+ * Object library record in game.json. Environmental tile arrays such as trees and houses.
  * @typedef {Object} ObjectData
  * @property {string} id
  * @property {string} name
  * @property {number} width
  * @property {number} height
  * @property {string} image
- * @property {number} offsetX
- * @property {number} offsetY
+ * @property {TextureCell[][]} tiles
  */
 
 /**

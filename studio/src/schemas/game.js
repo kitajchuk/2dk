@@ -8,6 +8,7 @@ const {
     HudSpriteSchema,
     NpcStateSchema,
     StatValueSchema,
+    TextureGridSchema,
     VerbAnimSchema,
 } = require( "./common" );
 
@@ -104,8 +105,7 @@ const ObjectSchema = z.strictObject({
     width: z.number(),
     height: z.number(),
     image: z.string(),
-    offsetX: z.number(),
-    offsetY: z.number(),
+    tiles: TextureGridSchema,
 });
 
 const FxSchema = z.strictObject({

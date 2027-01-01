@@ -454,6 +454,33 @@ class EditorCanvas {
     }
 
 
+    drawObject ( context, object, x, y ) {
+        const image = this.assets[ object.image ];
+        const tilesize = this.map.tilesize;
+
+        context.save();
+        context.translate( x, y );
+
+        object.tiles.forEach( ( row, ty ) => {
+            row.forEach( ( tile, tx ) => {
+                if ( Array.isArray( tile ) ) {
+                    window.lib2dk.Utils.drawMapTile(
+                        context,
+                        image,
+                        tile,
+                        tilesize,
+                        tilesize,
+                        tx,
+                        ty
+                    );
+                }
+            });
+        });
+
+        context.restore();
+    }
+
+
     drawObjects () {
         this.map.objects.forEach( ( object ) => {
             const baseObject = this.game.objects.find( ( gobj ) => {
@@ -461,16 +488,11 @@ class EditorCanvas {
             });
 
             if ( baseObject ) {
-                this.contexts.obj.context.drawImage(
-                    this.assets[ baseObject.image ],
-                    baseObject.offsetX,
-                    baseObject.offsetY,
-                    baseObject.width,
-                    baseObject.height,
+                this.drawObject(
+                    this.contexts.obj.context,
+                    baseObject,
                     object.spawn.x,
-                    object.spawn.y,
-                    baseObject.width,
-                    baseObject.height
+                    object.spawn.y
                 );
             }
         });
@@ -618,8 +640,19 @@ class EditorCanvas {
 
     renderObjectLoadout () {
         this.pickers.objPickerBox.innerHTML = this.game.objects.map( ( object ) => {
-            return renderObject( object, this.game );
+            return renderObject( object );
         }).join( "" );
+
+        this.game.objects.forEach( ( object ) => {
+            const canvas = document.getElementById( `obj-${object.id}` );
+
+            if ( canvas ) {
+                const context = canvas.getContext( "2d" );
+
+                context.imageSmoothingEnabled = false;
+                this.drawObject( context, object, 0, 0 );
+            }
+        });
     }
 
 
@@ -970,7 +1003,20 @@ class EditorCanvas {
 
 
     applyPreviewObject () {
-        this._applyPreviewSprite( this.currentObject );
+        const object = this.currentObject;
+        const ctx = this.canvases.preview.getContext( "2d" );
+        const scale = this.map.tilesize / this.gridsize;
+        const width = object.width;
+        const height = object.height;
+
+        this.clearCanvas( this.canvases.preview );
+        this.canvases.preview.width = width;
+        this.canvases.preview.height = height;
+        this.canvases.preview.style.width = `${width / scale}px`;
+        this.canvases.preview.style.height = `${height / scale}px`;
+
+        ctx.imageSmoothingEnabled = false;
+        this.drawObject( ctx, object, 0, 0 );
     }
 
 
@@ -1374,16 +1420,11 @@ class EditorCanvas {
 
             this.map.objects.push( newObject );
 
-            this.contexts.obj.context.drawImage(
-                this.assets[ object.image ],
-                object.offsetX,
-                object.offsetY,
-                object.width,
-                object.height,
+            this.drawObject(
+                this.contexts.obj.context,
+                object,
                 newObject.spawn.x,
-                newObject.spawn.y,
-                object.width,
-                object.height
+                newObject.spawn.y
             );
 
         } else if ( this.editor.actions.mode === Config.EditorActions.modes.ERASE ) {

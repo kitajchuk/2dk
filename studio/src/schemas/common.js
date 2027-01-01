@@ -12,6 +12,13 @@ const FacingSchema = z.enum([ "up", "down", "left", "right" ]);
 
 const CoordPairSchema = z.tuple([ z.number(), z.number() ]);
 
+const TextureCellSchema = z.union([
+    z.literal( 0 ),
+    z.array( CoordPairSchema ).min( 1 ),
+]);
+
+const TextureGridSchema = z.array( z.array( TextureCellSchema ) );
+
 const BoxSchema = z.strictObject({
     x: z.number(),
     y: z.number(),
@@ -198,6 +205,8 @@ const HudSpriteSchema = z.strictObject({
 module.exports = {
     FacingSchema,
     CoordPairSchema,
+    TextureCellSchema,
+    TextureGridSchema,
     BoxSchema,
     FrameSchema,
     EquipFrameSchema,
