@@ -12,6 +12,7 @@ import ActiveTiles from "./ActiveTiles";
 import MapEvent from "./MapEvent";
 import MapFX from "./MapFX";
 import KeyItem from "../sprites/KeyItem";
+import MapObject from "./MapObject";
 
 
 
@@ -139,6 +140,12 @@ export default class Map {
         }
         this.items = null;
 
+        for ( let i = this.objects.length; i--; ) {
+            this.objects[ i ].destroy();
+            this.objects[ i ] = null;
+        }
+        this.objects = null;
+
         for ( let i = this.sprites.length; i--; ) {
             this.sprites[ i ].destroy();
             this.sprites[ i ] = null;
@@ -192,6 +199,7 @@ export default class Map {
         this.animatedTiles = []; // Just references to ActiveTiles instances that are animated...
         this.fx = [];
         this.npcs = [];
+        this.objects = [];
         this.doors = [];
         this.enemies = [];
         this.events = [];
@@ -251,6 +259,19 @@ export default class Map {
 
 
     initSprites () {
+        // Objects
+        const objectRefs = this.data.objects || [];
+
+        for ( let i = objectRefs.length; i--; ) {
+            const data = this.player.getMergedData( objectRefs[ i ], "objects", true );
+
+            if ( !data.tiles ) {
+                continue;
+            }
+
+            this.addObject( "objects", new MapObject( data, this ) );
+        }
+
         // FX
         for ( let i = this.data.fx.length; i--; ) {
             this.fx.push(
@@ -510,6 +531,10 @@ export default class Map {
             this.activeTiles[ i ].blit( elapsed );
         }
 
+        for ( let i = this.objects.length; i--; ) {
+            this.objects[ i ].blit( elapsed );
+        }
+
         for ( let i = this.npcs.length; i--; ) {
             this.npcs[ i ].blit( elapsed );
         }
@@ -537,6 +562,10 @@ export default class Map {
 
 
     update () {
+        for ( let i = this.objects.length; i--; ) {
+            this.objects[ i ].update();
+        }
+
         for ( let i = this.npcs.length; i--; ) {
             this.npcs[ i ].update();
         }

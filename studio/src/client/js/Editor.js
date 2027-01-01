@@ -259,6 +259,7 @@ class Editor {
             "background",       
             "item",
             "npc",
+            "obj",
             "foreground",
             "fx",
         ];

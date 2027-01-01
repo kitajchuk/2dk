@@ -16,7 +16,7 @@
     "maxresolution": 2,
     "diagonaldpad": true,
     "icon": "icon.png",
-    "save": 1943,
+    "save": 1946,
     "release": 1,
     "plugin": "topview",
     "currency": "Rupees",
@@ -2638,191 +2638,6 @@
     ],
     "objects": [
         {
-            "id": "tree-green",
-            "name": "Green Round Tree",
-            "width": 128,
-            "height": 128,
-            "image": "assets/tiles/tiles.png",
-            "tiles": [
-                [
-                    [
-                        [
-                            128,
-                            1024
-                        ]
-                    ],
-                    [
-                        [
-                            192,
-                            1024
-                        ]
-                    ]
-                ],
-                [
-                    [
-                        [
-                            128,
-                            1088
-                        ]
-                    ],
-                    [
-                        [
-                            192,
-                            1088
-                        ]
-                    ]
-                ]
-            ]
-        },
-        {
-            "id": "tree-green-edge",
-            "name": "Green Round Tree Edge",
-            "width": 128,
-            "height": 128,
-            "image": "assets/tiles/tiles.png",
-            "tiles": [
-                [
-                    [
-                        [
-                            0,
-                            1024
-                        ]
-                    ],
-                    [
-                        [
-                            64,
-                            1024
-                        ]
-                    ]
-                ],
-                [
-                    [
-                        [
-                            0,
-                            1088
-                        ]
-                    ],
-                    [
-                        [
-                            64,
-                            1088
-                        ]
-                    ]
-                ]
-            ]
-        },
-        {
-            "id": "tree-blue",
-            "name": "Blue Round Tree",
-            "width": 128,
-            "height": 128,
-            "image": "assets/tiles/tiles.png",
-            "tiles": [
-                [
-                    [
-                        [
-                            384,
-                            1024
-                        ]
-                    ],
-                    [
-                        [
-                            448,
-                            1024
-                        ]
-                    ]
-                ],
-                [
-                    [
-                        [
-                            384,
-                            1088
-                        ]
-                    ],
-                    [
-                        [
-                            448,
-                            1088
-                        ]
-                    ]
-                ]
-            ]
-        },
-        {
-            "id": "tree-skull",
-            "name": "Skull Blue Tree",
-            "width": 128,
-            "height": 128,
-            "image": "assets/tiles/tiles.png",
-            "tiles": [
-                [
-                    [
-                        [
-                            0,
-                            1152
-                        ]
-                    ],
-                    [
-                        [
-                            64,
-                            1152
-                        ]
-                    ]
-                ],
-                [
-                    [
-                        [
-                            0,
-                            1216
-                        ]
-                    ],
-                    [
-                        [
-                            64,
-                            1216
-                        ]
-                    ]
-                ]
-            ]
-        },
-        {
-            "id": "tree-dead",
-            "name": "Dead Tree",
-            "width": 128,
-            "height": 128,
-            "image": "assets/tiles/tiles.png",
-            "tiles": [
-                [
-                    [
-                        [
-                            128,
-                            1152
-                        ]
-                    ],
-                    [
-                        [
-                            192,
-                            1152
-                        ]
-                    ]
-                ],
-                [
-                    [
-                        [
-                            128,
-                            1216
-                        ]
-                    ],
-                    [
-                        [
-                            192,
-                            1216
-                        ]
-                    ]
-                ]
-            ]
-        },
-        {
             "id": "treehouse-skull",
             "name": "Skull Treehouse",
             "width": 192,
@@ -2872,8 +2687,8 @@
             ]
         },
         {
-            "id": "tree-blue-cluster",
-            "name": "Blue Skull-Tree Cluster",
+            "id": "blue-treehouse",
+            "name": "Blue Treehouse",
             "width": 192,
             "height": 128,
             "image": "assets/tiles/tiles.png",
@@ -2914,31 +2729,6 @@
                     [
                         [
                             512,
-                            1344
-                        ]
-                    ]
-                ]
-            ]
-        },
-        {
-            "id": "column",
-            "name": "Column",
-            "width": 64,
-            "height": 128,
-            "image": "assets/tiles/tiles.png",
-            "tiles": [
-                [
-                    [
-                        [
-                            576,
-                            1280
-                        ]
-                    ]
-                ],
-                [
-                    [
-                        [
-                            576,
                             1344
                         ]
                     ]
