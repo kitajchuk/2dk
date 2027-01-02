@@ -270,6 +270,25 @@ class TopView extends GameBox {
             return;
         }
 
+        if ( this.jumping ) {
+            const { collision, isElevationCollider } = this.checkJumpCollision( poi, this.hero, {
+                dirCheck: !this.hero.spinLocked,
+            } );
+
+            if ( this.hero.canMoveWhileJumping( collision, isElevationCollider ) ) {
+                this.applyHero( poi, dir );
+            }
+
+            if ( this.hero.isOnGround() ) {
+                this.jumping = false;
+                this.hero.face( dir );
+                // Refresh the look-ahead scan skipped while airborne so a landing-frame A press is current
+                this.hero.blitPassiveInteraction();
+            }
+
+            return;
+        }
+
         const { collision, isMapCollision, isElevationEvent, isElevationCollider } = this.checkElevationCollision( poi, this.hero, {
             door: this.checkDoor( poi, this.hero ),
             item: this.checkItems( poi, this.hero ),
@@ -279,19 +298,6 @@ class TopView extends GameBox {
             npc: this.checkNPC( poi, this.hero ),
             // Skip dir check for events while spinLocked (e.g. we do an early return below so events don't trigger)
         }, { dirCheck: !this.hero.spinLocked } );
-
-        if ( this.jumping ) {
-            if ( this.hero.canMoveWhileJumping( collision, isElevationCollider ) ) {
-                this.applyHero( poi, dir );
-            }
-
-            if ( this.hero.isOnGround() ) {
-                this.jumping = false;
-                this.hero.face( dir );
-            }
-
-            return;
-        }
 
         const canTileSwim = this.hero.canTileSwim( collision );
         const canTileSink = canTileSwim && !this.hero.hasSwim();

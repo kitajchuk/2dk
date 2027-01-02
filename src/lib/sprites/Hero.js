@@ -657,8 +657,10 @@ export default class Hero extends Sprite {
             this.liftedTile.blit( elapsed );
         }
 
-        // Handle passive interaction
-        this.blitPassiveInteraction( elapsed );
+        // A is blocked while jumping, so the look-ahead interaction scan can wait until landing
+        if ( !this.gamebox.jumping ) {
+            this.blitPassiveInteraction( elapsed );
+        }
     }
 
 
@@ -1375,15 +1377,23 @@ export default class Hero extends Sprite {
 * Checks
 *******************************************************************************/
     canMoveWhileJumping ( collision, isElevationCollider = false ) {
+        // Jump collision stores stop tiles as a boolean. Swim kick/dive still pass the full tile result.
+        let stopTiles = false;
+
+        if ( collision.tiles === true ) {
+            stopTiles = true;
+
+        } else if ( collision.tiles ) {
+            stopTiles = this.canTileStop( collision );
+        }
+
         return (
             !( collision.map && !isElevationCollider ) &&
             !collision.npc &&
             !collision.enemy &&
             !collision.door &&
             !collision.camera &&
-            !( collision.tiles && collision.tiles.action.length && collision.tiles.action.find( ( tile ) => {
-                return tile.stop;
-            }) )
+            !stopTiles
         );
     }
 

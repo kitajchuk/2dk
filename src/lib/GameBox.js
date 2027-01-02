@@ -79,6 +79,10 @@ export default class GameBox {
         };
         this._tilesScratch = this.createTileCollisionScratch();
         this._attackTilesScratch = this.createTileCollisionScratch();
+        this._jumpCollisionResultScratch = {
+            collision: null,
+            isElevationCollider: false,
+        };
         this._emptyTilesScratch = [];
         this._emptyTilePool = [];
         this._touchedEmptyScratch = [];
@@ -345,6 +349,41 @@ export default class GameBox {
         result.isMapCollision = collision.map && !isElevationCollider;
         result.isElevationEvent = isElevationEvent;
         result.wasElevationEvent = wasElevationEvent;
+        result.isElevationCollider = isElevationCollider;
+
+        return result;
+    }
+
+
+    checkJumpCollision ( poi, sprite, eventOpts = this._eventOptsScratch ) {
+        const collision = this._elevationCollisionScratch;
+        const result = this._jumpCollisionResultScratch;
+
+        collision.map = this.checkMap( poi, sprite );
+        collision.event = this.checkEvents( poi, sprite, eventOpts );
+        collision.tiles = false;
+        collision.door = false;
+        collision.doors = false;
+        collision.item = false;
+        collision.empty = false;
+        collision.camera = false;
+        collision.enemy = false;
+        collision.npc = false;
+        collision.hero = false;
+
+        const { isElevationCollider } = sprite.handleElevation( poi, collision );
+
+        collision.door = this.checkDoor( poi, sprite );
+        collision.camera = this.checkCamera( poi, sprite ) && !this.panning;
+        collision.enemy = this.checkEnemy( poi, sprite );
+        collision.npc = this.checkNPC( poi, sprite );
+
+        // This check allows the sprite to handle tile collsion IF they are actively on the spacer boxes for the elevation event
+        collision.tiles = !sprite.elevation || sprite.elevation && sprite.elevation.event.checkElevationAccess( poi, sprite )
+            ? this.checkJumpTiles( poi, sprite )
+            : false;
+
+        result.collision = collision;
         result.isElevationCollider = isElevationCollider;
 
         return result;
@@ -1078,6 +1117,78 @@ export default class GameBox {
         }
 
         return ret ? tiles : false;
+    }
+
+
+    checkJumpTiles ( poi, sprite ) {
+        const isInstance = !!( sprite.hitbox && sprite.footbox );
+        const footbox = isInstance ? sprite.getFootbox( poi ) : sprite;
+        const hitbox = isInstance ? sprite.getHitbox( poi ) : sprite;
+        const perception = this.getCheckPerception( poi, sprite );
+        const range = this.map.getSpatialRange( perception );
+
+        for ( let y = range.y0; y <= range.y1; y++ ) {
+            for ( let x = range.x0; x <= range.x1; x++ ) {
+                const cell = this.map._tileGrid[ y ][ x ];
+
+                for ( let i = cell.length; i--; ) {
+                    if ( this.matchJumpTile( poi, sprite, cell[ i ], isInstance, footbox, hitbox, perception ) ) {
+                        return true;
+                    }
+                }
+            }
+        }
+
+        for ( let i = this.map.offgridTiles.length; i--; ) {
+            if ( this.matchJumpTile( poi, sprite, this.map.offgridTiles[ i ], isInstance, footbox, hitbox, perception ) ) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+
+    matchJumpTile ( poi, sprite, tilebox, isInstance, footbox, hitbox, perception ) {
+        const instance = tilebox.activeTiles;
+        const actions = instance.data.actions;
+
+        if ( !actions ) {
+            return false;
+        }
+
+        const isFootTile = footTiles.indexOf( instance.data.group ) !== -1;
+        const lookbox = isInstance ? isFootTile ? footbox : hitbox : sprite;
+
+        if ( lookbox === tilebox ) {
+            return false;
+        }
+
+        if ( !Utils.overlaps( perception, tilebox ) ) {
+            return false;
+        }
+
+        let checkbox = lookbox;
+
+        if ( !( isInstance || !lookbox.offgrid ) ) {
+            this._tileCheckboxScratch.x = poi.x;
+            this._tileCheckboxScratch.y = poi.y;
+            this._tileCheckboxScratch.width = lookbox.width;
+            this._tileCheckboxScratch.height = lookbox.height;
+            checkbox = this._tileCheckboxScratch;
+        }
+
+        if ( !Utils.collide( tilebox, checkbox, 0, this._collideScratch ) ) {
+            return false;
+        }
+
+        const stoppable = actions.some( ( action ) => {
+            return stopVerbs.indexOf( action.verb ) !== -1;
+        });
+        const switch_ = !!instance.canInteract( Config.verbs.SWITCH );
+        const attack = !!instance.canAttack();
+
+        return stoppable || ( switch_ && attack );
     }
 
 
