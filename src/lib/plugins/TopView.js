@@ -935,6 +935,8 @@ class TopView extends GameBox {
         this.hero.diveCounter = 0;
         this.hero.kickCounter = 0;
         this.hero.resetMaxV();
+        // Refresh the look-ahead scan skipped while swimming so an exit-frame A press is current
+        this.hero.blitPassiveInteraction();
     }
 
 

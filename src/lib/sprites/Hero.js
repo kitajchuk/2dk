@@ -166,6 +166,8 @@ export default class Hero extends Sprite {
         this.itemGet = null;
         this.stillTimer = 0;
         this.face( "down" );
+        // Refresh the look-ahead scan skipped during item-get so the next A press is current
+        this.blitPassiveInteraction();
     }
 
 
@@ -657,8 +659,8 @@ export default class Hero extends Sprite {
             this.liftedTile.blit( elapsed );
         }
 
-        // A is blocked while jumping, so the look-ahead interaction scan can wait until landing
-        if ( !this.gamebox.jumping ) {
+        // A is blocked or unused in these states, so the look-ahead interaction scan can wait
+        if ( !this.gamebox.jumping && !this.gamebox.swimming && !this.gamebox.falling && !this.falling && !this.itemGet ) {
             this.blitPassiveInteraction( elapsed );
         }
     }
@@ -1064,6 +1066,8 @@ export default class Hero extends Sprite {
             this.gamebox.falling = false;
             this.face( this.dir );
             this.hit( 0.25 );
+            // Refresh the look-ahead scan skipped while falling so recovery ends with current interact data
+            this.blitPassiveInteraction();
             return;
         }
         if ( this.position.x === this.falling.to.x && this.position.y === this.falling.to.y ) {
