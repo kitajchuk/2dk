@@ -48,6 +48,7 @@ export default class Player extends Controller {
 
         this.initialize();
         this.detect();
+        this.audioEnabled = this.readAudioEnabled();
         this.buildSplash();
     }
 
@@ -355,7 +356,7 @@ export default class Player extends Controller {
      * @returns {Promise<void>}
      */
     async load () {
-        this.data = await this.loader.loadBundle( "game.json", this.device, ( counter, length ) => {
+        this.data = await this.loader.loadBundle( "game.json", !this.audioEnabled, ( counter, length ) => {
             this.splashLoad.innerHTML = renderSplash( `Loaded ${counter} of ${length} game resources...` );
         });
         this.debug();
@@ -366,12 +367,13 @@ export default class Player extends Controller {
         this.playtime = this.query.nostorage ? 0 : this.gamestorage.get( "playtime" ) || 0;
         this.buildScreen();
         this.buildGamebox();
+        this.gamepad = new GamePad( this );
+        this.gameaudio = new GameAudio( this.device, this.audioEnabled );
+        await this.gameaudio.loadSoundBuffers( this.data.sounds );
         this.splashLoad.innerHTML = `
         ${renderGameInfo( this.data )}
         ${renderSplash( "Press Start" )}
         `;
-        this.gamepad = new GamePad( this );
-        this.gameaudio = new GameAudio( this.device );
         this.bind();
 
         // Handle basic pre-game raf cycle to capture gamepad connection before main game engine starts
@@ -383,6 +385,56 @@ export default class Player extends Controller {
         // https://developer.mozilla.org/en-US/docs/Web/HTTP/Browser_detection_using_the_user_agent#mobile_tablet_or_desktop
         this.device = /Mobi/i.test( window.navigator.userAgent );
         this.installed = ( window.navigator.standalone || window.matchMedia( "(display-mode: standalone)" ).matches );
+    }
+
+
+    readAudioEnabled () {
+        const stored = this.gamestorage.get( "audio" );
+
+        if ( stored === true ) {
+            return true;
+        }
+
+        if ( stored === false ) {
+            return false;
+        }
+
+        // Desktop defaults on. Mobile defaults off.
+        return !this.device;
+    }
+
+
+    writeAudioEnabled ( enabled ) {
+        this.gamestorage.set( "audio", enabled );
+        this.gamestorage.save();
+    }
+
+
+    async setAudioEnabled ( enabled ) {
+        if ( this.audioToggling || this.audioEnabled === enabled ) {
+            return;
+        }
+
+        this.audioToggling = true;
+        this.audioEnabled = enabled;
+        this.writeAudioEnabled( enabled );
+
+        if ( enabled ) {
+            await this.loader.loadAudioBundle( this.data );
+            this.gameaudio.enable();
+            await this.gameaudio.loadSoundBuffers( this.data.sounds );
+
+        } else {
+            this.gameaudio.disable();
+        }
+
+        this.audioToggling = false;
+
+        const audioButton = this.menu.element.querySelector( "[data-audio]" );
+
+        if ( audioButton ) {
+            audioButton.textContent = `Audio: ${this.audioEnabled ? "On" : "Off"}`;
+        }
     }
 
 
@@ -583,6 +635,8 @@ export default class Player extends Controller {
         if ( this.gamebox?.hero?.killed ) {
             return;
         }
+
+        this.gameaudio.unlock();
 
         // Stop the idle game loop
         if ( this.idleStarted ) {

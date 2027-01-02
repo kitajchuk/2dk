@@ -57,6 +57,13 @@ export default class PlayerMenu {
                 return;
             }
 
+            const audio = e.target.closest( "[data-audio]" );
+
+            if ( audio ) {
+                this.player.setAudioEnabled( !this.player.audioEnabled );
+                return;
+            }
+
             const save = e.target.closest( "[data-save]" );
             
             if ( save ) {

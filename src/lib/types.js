@@ -419,6 +419,7 @@
  * @property {Object} [quests]
  * @property {{id: string, type: string}} [companion]
  * @property {number} [playtime]
+ * @property {boolean} [audio]
  * @property {number} [health]
  * @property {number} [maxHealth]
  * @property {number} [magic]

@@ -71,8 +71,12 @@
     }
 
     ._2dk__menu__content[data-content="stats"],
-    ._2dk__menu__content[data-content="save"] {
+    ._2dk__menu__content[data-content="options"] {
         height: 100%;
+    }
+
+    ._2dk__menu__audio {
+        margin-bottom: 8px;
     }
 
     ._2dk__menu__content[data-content="quests"] {

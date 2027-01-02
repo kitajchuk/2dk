@@ -12,7 +12,7 @@ export default class Loader {
     /**
      * Read or write the shared asset cache.
      * @param {string} [id]
-     * @param {HTMLImageElement|Object|true} [val]
+     * @param {HTMLImageElement|Object|ArrayBuffer} [val]
      * @returns {*}
      */
     static cash ( id, val ) {
@@ -27,7 +27,7 @@ export default class Loader {
     /**
      * Load one bundled resource by file extension.
      * @param {string} url
-     * @returns {Promise<HTMLImageElement|Object|true>|undefined}
+     * @returns {Promise<HTMLImageElement|Object|ArrayBuffer>|undefined}
      */
     load ( url ) {
         const type = url.split( "/" ).pop().split( "." ).pop();
@@ -72,19 +72,16 @@ export default class Loader {
                 return resolve( cache[ src ] );
             }
 
-            let audio = new Audio();
+            fetch( src ).then( ( response ) => {
+                return response.arrayBuffer();
 
-            audio.addEventListener( "loadedmetadata", () => {
-                cache[ src ] = true;
-                audio = null;
+            }).then( ( buffer ) => {
+                cache[ src ] = buffer;
                 resolve( cache[ src ] );
 
-            }, false );
-
-            audio.muted = true;
-            audio.volume = 0;
-            audio.src = src;
-            audio.load();
+            }).catch( () => {
+                resolve();
+            });
         });
     }
 
@@ -111,20 +108,20 @@ export default class Loader {
 
     /**
      * Load game.json and every URL in `bundle`.
-     * Mobile skips mp3s.
+     * Skips mp3s when audio is disabled.
      * @param {string} game
-     * @param {boolean} device
+     * @param {boolean} skipAudio
      * @param {(counter: number, length: number) => void} onLoadCallback
      * @returns {Promise<GameData>}
      */
-    async loadBundle ( game, device, onLoadCallback ) {
+    async loadBundle ( game, skipAudio, onLoadCallback ) {
         const data = await this.loadJson( game );
 
         let counter = 0;
     
         // MARK: mobile-audio-disabled
-        // Audio is still experimental for mobile so disabling for now...
-        const resources = device ? data.bundle.filter( ( url ) => {
+        // Mobile audio stays off until Options turns it on.
+        const resources = skipAudio ? data.bundle.filter( ( url ) => {
             const type = url.split( "/" ).pop().split( "." ).pop();
             return type !== "mp3";
         }) : data.bundle;
@@ -141,5 +138,24 @@ export default class Loader {
         );
 
         return data;
+    }
+
+
+    /**
+     * Load any bundled mp3s that were skipped while audio was disabled.
+     * @param {GameData} data
+     * @returns {Promise<void>}
+     */
+    async loadAudioBundle ( data ) {
+        const resources = data.bundle.filter( ( url ) => {
+            const type = url.split( "/" ).pop().split( "." ).pop();
+            return type === "mp3";
+        });
+
+        await Promise.all(
+            resources.map( ( url ) => {
+                return this.load( url );
+            })
+        );
     }
 }

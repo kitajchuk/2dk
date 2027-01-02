@@ -67,7 +67,7 @@ export const renderMenu = ( player ) => {
             <div class="_2dk__menu__tab is-active" data-tab="stats">Stats</div>
             <div class="_2dk__menu__tab" data-tab="items">Items</div>
             <div class="_2dk__menu__tab" data-tab="quests">Quests</div>
-            <div class="_2dk__menu__tab" data-tab="save">Save & Quit</div>
+            <div class="_2dk__menu__tab" data-tab="options">Options</div>
         </div>
         <div class="_2dk__menu__contents">
             <div class="_2dk__menu__content is-active" data-content="stats">
@@ -100,7 +100,8 @@ export const renderMenu = ( player ) => {
                     <div>${quest}</div>
                 `).join( "" )}
             </div>
-            <div class="_2dk__menu__content" data-content="save">
+            <div class="_2dk__menu__content" data-content="options">
+                <div class="_2dk__menu__audio btn" data-audio="true">Audio: ${player.audioEnabled ? "On" : "Off"}</div>
                 <div class="btns">
                     <div class="_2dk__menu__save btn" data-save="true">Save & Quit</div>
                     <div class="_2dk__menu__reset btn" data-reset="true">Reset Game</div>
