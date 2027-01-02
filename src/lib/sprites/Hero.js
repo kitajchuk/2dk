@@ -62,6 +62,24 @@ export default class Hero extends Sprite {
             item: false,
             tiles: false,
         };
+        this._weaponboxScratch = {
+            offset: {
+                x: 0,
+                y: 0,
+                width: 0,
+                height: 0,
+                layer: null,
+                elevation: null,
+            },
+            position: {
+                x: 0,
+                y: 0,
+                width: 0,
+                height: 0,
+                layer: null,
+                elevation: null,
+            },
+        };
         this.parkour = null;
         this.falling = null;
         this.lifting = null;
@@ -832,13 +850,6 @@ export default class Hero extends Sprite {
         if ( flashWeapon ) {
             this.player.renderLayer.context.globalAlpha = previousAlpha;
         }
-        
-        // Don't handle attack collision on the "windup" frame
-        // Can always provide more control over which frames are checked
-        // This needs to handle the spin attack on EVERY frame...
-        if ( this.frame > 0 || this.isSpinAttack() ) {
-            this.handleAttackFrame();
-        }
 
         if (
             // Fire on the last frame
@@ -904,6 +915,20 @@ export default class Hero extends Sprite {
 /*******************************************************************************
 * Handlers
 *******************************************************************************/
+    applyAttackFrame () {
+        if ( !( this.hasWeapon() && this.is( Config.verbs.ATTACK ) && this.mode === Config.hero.modes.WEAPON ) ) {
+            return;
+        }
+
+        // Don't handle attack collision on the "windup" frame
+        // Can always provide more control over which frames are checked
+        // This needs to handle the spin attack on EVERY frame...
+        if ( this.frame > 0 || this.isSpinAttack() ) {
+            this.handleAttackFrame();
+        }
+    }
+
+
     // Needs to be called for every frame of attack animation
     handleAttackFrame () {
         const weaponBox = this.getWeaponbox();
@@ -911,7 +936,7 @@ export default class Hero extends Sprite {
 
         collision.enemy = this.gamebox.checkEnemy( this.position, weaponBox );
         collision.item = this.gamebox.checkItems( this.position, weaponBox );
-        collision.tiles = this.gamebox.checkTiles( this.position, weaponBox );
+        collision.tiles = this.gamebox.checkAttackTiles( this.position, weaponBox );
 
         if ( collision.item ) {
             this.gamebox.handleHeroItem( this.position, this.dir, collision.item );
@@ -1286,15 +1311,15 @@ export default class Hero extends Sprite {
     getWeaponbox ( prop = "position" ) {
         const frame = this.getWeaponFrame();
 
-        return {
-            x: this[ prop ].x + frame.positionX,
-            y: this[ prop ].y + frame.positionY,
-            width: frame.width,
-            height: frame.height,
-            // Can be used for collision checks with other sprites etc...
-            layer: this.layer,
-            elevation: this.elevation,
-        };
+        this._weaponboxScratch[ prop ].x = this[ prop ].x + frame.positionX;
+        this._weaponboxScratch[ prop ].y = this[ prop ].y + frame.positionY;
+        this._weaponboxScratch[ prop ].width = frame.width;
+        this._weaponboxScratch[ prop ].height = frame.height;
+        // Can be used for collision checks with other sprites etc...
+        this._weaponboxScratch[ prop ].layer = this.layer;
+        this._weaponboxScratch[ prop ].elevation = this.elevation;
+
+        return this._weaponboxScratch[ prop ];
     }
 
 

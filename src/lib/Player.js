@@ -243,6 +243,8 @@ export default class Player extends Controller {
             this.controls._pressedB = true;
             this.gamebox.pressB();
         }
+
+        this.gamebox.hero.applyAttackFrame();
     }
 
 

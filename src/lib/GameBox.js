@@ -78,6 +78,7 @@ export default class GameBox {
             height: 0,
         };
         this._tilesScratch = this.createTileCollisionScratch();
+        this._attackTilesScratch = this.createTileCollisionScratch();
         this._emptyTilesScratch = [];
         this._emptyTilePool = [];
         this._touchedEmptyScratch = [];
@@ -1046,6 +1047,72 @@ export default class GameBox {
         }
 
         return ret ? tiles : false;
+    }
+
+
+    checkAttackTiles ( poi, sprite, tiles = this._attackTilesScratch ) {
+        const lookbox = this.getNormalizedLookbox( poi, sprite );
+        const perception = this.getCheckPerception( poi, sprite );
+        const range = this.map.getSpatialRange( perception );
+        let ret = false;
+
+        tiles.attack.length = 0;
+        tiles._matchCount = 0;
+
+        for ( let y = range.y0; y <= range.y1; y++ ) {
+            for ( let x = range.x0; x <= range.x1; x++ ) {
+                const cell = this.map._tileGrid[ y ][ x ];
+
+                for ( let i = cell.length; i--; ) {
+                    if ( this.matchAttackTile( lookbox, tiles, cell[ i ], perception ) ) {
+                        ret = true;
+                    }
+                }
+            }
+        }
+
+        for ( let i = this.map.offgridTiles.length; i--; ) {
+            if ( this.matchAttackTile( lookbox, tiles, this.map.offgridTiles[ i ], perception ) ) {
+                ret = true;
+            }
+        }
+
+        return ret ? tiles : false;
+    }
+
+
+    matchAttackTile ( lookbox, tiles, tilebox, perception ) {
+        const instance = tilebox.activeTiles;
+
+        if ( !instance.data.actions || !instance.canAttack() ) {
+            return false;
+        }
+
+        if ( !Utils.overlaps( perception, tilebox ) ) {
+            return false;
+        }
+
+        if ( !Utils.collide( tilebox, lookbox, 0, this._collideScratch ) ) {
+            return false;
+        }
+
+        const switch_ = !!instance.canInteract( Config.verbs.SWITCH );
+        let match = tiles._matchPool[ tiles._matchCount ];
+
+        if ( !match ) {
+            match = this.createTileMatchScratch();
+            tiles._matchPool[ tiles._matchCount ] = match;
+        }
+
+        match.attack = true;
+        match.instance = instance;
+        match.coord = tilebox.coords;
+        match.switch = switch_;
+        match.stop = switch_;
+        tiles._matchCount++;
+        tiles.attack.push( match );
+
+        return true;
     }
 
 

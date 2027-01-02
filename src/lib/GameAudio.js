@@ -61,14 +61,26 @@ class GameAudio {
     }
 
 
+    replayChannel ( channel, sound ) {
+        const playing = channel.node.src.split( "/" ).pop();
+        const requesting = sound.src.split( "/" ).pop();
+
+        if ( requesting !== playing ) {
+            channel.node.src = sound.src;
+
+        } else if ( channel.node.readyState > 0 ) {
+            channel.node.currentTime = 0;
+        }
+
+        channel.node.play();
+    }
+
+
     hitSound ( id ) {
         const sound = this.sounds[ id ];
 
         if ( sound ) {
-            const channel = this.channels[ sound.channel ];
-
-            channel.node.src = sound.src;
-            channel.node.play();
+            this.replayChannel( this.channels[ sound.channel ], sound );
         }
     }
 
@@ -78,10 +90,7 @@ class GameAudio {
         const sound = this.sounds[ id ];
 
         if ( sound ) {
-            const channel = this.channels.hero;
-
-            channel.node.src = sound.src;
-            channel.node.play();
+            this.replayChannel( this.channels.hero, sound );
         }
     }
 
