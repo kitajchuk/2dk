@@ -372,9 +372,10 @@ class EditorCanvas {
         this.canvases.tilepaint.height = height;
         this.canvases.tilepaint.style.width = `${width}px`;
         this.canvases.tilepaint.style.height = `${height}px`;
-
+        
         this.cssgrids.tilegrid.style.width = `${width}px`;
         this.cssgrids.tilegrid.style.height = `${height}px`;
+        this.cssgrids.tilegrid.style.display = "block";
     }
 
 

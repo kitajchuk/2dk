@@ -67,6 +67,9 @@
 #editor-tileset .layer--tilegrid {
     pointer-events: none;
 }
+#editor-tilegrid-canvas {
+    display: none;
+}
 #editor-preview {
     height: calc( 128px + 47px );
     pointer-events: none;
@@ -74,6 +77,8 @@
     background-color: var( --charcoal2 );
     overflow: hidden;
     position: relative;
+    border-radius: var( --border-radius );
+    border: 1px solid var( --grey-dark );
 }
 #editor-preview .layer {
     width: 32px;
@@ -120,6 +125,8 @@
     margin: 0 auto;
     display: block;
     border: 1px solid var( --grey-dark );
+    border-radius: calc( var( --border-radius ) * 2 );
+    overflow: hidden;
 }
 #editor-demo-game {
     pointer-events: auto;
@@ -221,12 +228,16 @@
 /* CSS Grids */
 .editor__cssgrid {
     /* grid-size is set in EditorCanvas.js */
-    background-size: var( --grid-size ) var( --grid-size );
-    background-image: 
-        linear-gradient( to right, var( --teal ) 1px, transparent 1px ),
-        linear-gradient( to bottom, var( --teal ) 1px, transparent 1px );
-    border-right: 1px solid var( --teal );
-    border-bottom: 1px solid var( --teal );
+    background-image:
+        repeating-linear-gradient( to right, var( --teal ) 0 1px, transparent 1px var( --grid-size ) ),
+        repeating-linear-gradient( to bottom, var( --teal ) 0 1px, transparent 1px var( --grid-size ) );
+    background-size:
+        calc( 100% - var( --grid-size ) ) 100%,
+        100% calc( 100% - var( --grid-size ) );
+    background-position:
+        var( --grid-size ) 0,
+        0 var( --grid-size );
+    background-repeat: no-repeat;
 }
 
 
@@ -339,6 +350,8 @@
     box-shadow: var( --box-shadow );
     background-color: var( --black );
     border: 1px solid var( --grey );
+    border-radius: calc( var( --border-radius ) * 2 );
+    overflow: hidden;
 }
 .editor__loadout__grid > div > div > img {
     object-fit: cover;
@@ -516,6 +529,7 @@
 .editor__action {
     background-color: var( --charcoal2 );
     border: 1px solid var( --grey-dark );
+    border-radius: var( --border-radius );
     cursor: pointer;
     position: relative;
     width: 32px;
@@ -671,6 +685,7 @@
 .editor__menu {
     background-color: var( --black );
     border: 1px solid var( --grey-dark );
+    border-radius: calc( var( --border-radius ) * 2 );
     box-shadow: var( --box-shadow );
     padding: 24px;
     position: fixed;
@@ -702,6 +717,8 @@
     justify-content: space-between;
 }
 .editor__upload__button {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
     width: 30%;
     height: 40px;
     display: flex;
@@ -716,6 +733,8 @@
 .editor__upload__field {
     width: 70%;
     height: 40px;
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
 }
 .editor__upload__mask {
     cursor: pointer;
@@ -752,6 +771,7 @@
     width: 100%;
     outline: 1px solid var( --grey-dark );
     background-color: var( --charcoal2 );
+    border-radius: var( --border-radius );
 }
 .editor__picker__overflow {
     position: relative;

@@ -63,6 +63,7 @@ datalist {
     color: var( --grey );
 }
 .input {
+    border-radius: var( --border-radius );
     background-color: var( --charcoal );
     border: 1px solid var( --grey-dark );
     color: var( --white );
@@ -104,7 +105,7 @@ datalist {
     height: 18px;
 }
 .select__field {
-    border-radius: 0;
+    border-radius: var( --border-radius );
     background-color: var( --charcoal );
     border: 1px solid var( --grey-dark );
     color: var( --grey );
@@ -114,7 +115,7 @@ datalist {
     position: relative;
     min-width: 185px;
     width: 100%;
-    -webkit-appearance: none;
+    appearance: none;
     font-size: var( --font-size-forms );
 }
 .select__field:focus {
@@ -140,6 +141,7 @@ button:focus {
     border: 0;
     outline: none;
     box-sizing: border-box;
+    border-radius: var( --border-radius );
     display: inline-block;
     font-family: inherit;
     padding: 14px;
